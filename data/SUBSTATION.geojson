@@ -1,0 +1,1452 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000084",
+        "NAME_THAI": "สถานีไฟฟ้าแก่งกระจาน (ชั่วคราว)",
+        "ENERGIZING_DATE": "1/11/2536",
+        "PRIMARY_kV": "22.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.63138247200",
+        "LATITUDE": "12.91575074370",
+        "NAME": "KDA",
+        "CODE": "1001302.0",
+        "PM_NAME": "KDA",
+        "ORIG_NAME": "กฟส.แก่งกระจาน",
+        "SUB_NAME": "KDA",
+        "DESCRIPTION": "ID: TAG: 41STJA000000084 NAME_THAI: สถานีไฟฟ้าแก่งกระจาน (ชั่วคราว) ENERGIZING_DATE: 1/11/2536 PRIMARY_kV: 22 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.63138247200 LATITUDE: 12.91575074370 NAME: กฟส.แก่งกระจาน CODE: 1001302",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.631382472,
+          12.9157507437
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "4185ST000000001",
+        "NAME_THAI": "สถานีไฟฟ้าระนอง 2",
+        "ENERGIZING_DATE": "10/4/2543",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "33.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "98.65749372770",
+        "LATITUDE": "10.00312415400",
+        "NAME": "RNB",
+        "CODE": "1006101.0",
+        "PM_NAME": "RNB",
+        "ORIG_NAME": "กฟส.เมืองระนอง",
+        "SUB_NAME": "RNB",
+        "DESCRIPTION": "ID: TAG: 4185ST000000001 NAME_THAI: สถานีไฟฟ้าระนอง 2 ENERGIZING_DATE: 10/4/2543 PRIMARY_kV: 115 SECONDARY1_kV: 33 SECONDARY2_kV: - LONGITUDE: 98.65749372770 LATITUDE: 10.00312415400 NAME: กฟส.เมืองระนอง CODE: 1006101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.6574937277,
+          10.003124154
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "",
+        "NAME_THAI": "สถานีไฟฟ้าราชบุรี 2 (ลานไก)",
+        "ENERGIZING_DATE": "17/7/2543",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "115.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.79456243000",
+        "LATITUDE": "13.50494207790",
+        "NAME": "RBB115",
+        "CODE": "1002101.0",
+        "PM_NAME": "RBB115",
+        "ORIG_NAME": "กฟส.เมืองราชบุรี",
+        "SUB_NAME": "RBB115",
+        "DESCRIPTION": "ID: TAG: NAME_THAI: สถานีไฟฟ้าราชบุรี 2 (ลานไก) ENERGIZING_DATE: 17/7/2543 PRIMARY_kV: 115 SECONDARY1_kV: 115 SECONDARY2_kV: - LONGITUDE: 99.79456243000 LATITUDE: 13.50494207790 NAME: กฟส.เมืองราชบุรี CODE: 1002101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.79456243,
+          13.5049420779
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "4176ST000000001",
+        "NAME_THAI": "สถานีไฟฟ้าเขาย้อย 1",
+        "ENERGIZING_DATE": "20/9/2543",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.81817819610",
+        "LATITUDE": "13.21822787870",
+        "NAME": "KHY",
+        "CODE": "1001601.0",
+        "PM_NAME": "KHY",
+        "ORIG_NAME": "กฟส.เขาย้อย",
+        "SUB_NAME": "KHY",
+        "DESCRIPTION": "ID: TAG: 4176ST000000001 NAME_THAI: สถานีไฟฟ้าเขาย้อย 1 ENERGIZING_DATE: 20/9/2543 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.81817819610 LATITUDE: 13.21822787870 NAME: กฟส.เขาย้อย CODE: 1001601",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.8181781961,
+          13.2182278787
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "4170ST000000004",
+        "NAME_THAI": "สถานีไฟฟ้าโพธาราม 1",
+        "ENERGIZING_DATE": "7/11/2543",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.87875342550",
+        "LATITUDE": "13.68188588050",
+        "NAME": "PTR",
+        "CODE": "1009101.0",
+        "PM_NAME": "PTR",
+        "ORIG_NAME": "กฟส.โพธาราม",
+        "SUB_NAME": "PTR",
+        "DESCRIPTION": "ID: TAG: 4170ST000000004 NAME_THAI: สถานีไฟฟ้าโพธาราม 1 ENERGIZING_DATE: 7/11/2543 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.87875342550 LATITUDE: 13.68188588050 NAME: กฟส.โพธาราม CODE: 1009101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.8787534255,
+          13.6818858805
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "4170ST000000003",
+        "NAME_THAI": "สถานีไฟฟ้าดำเนินสะดวก",
+        "ENERGIZING_DATE": "13/11/2543",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.96621973100",
+        "LATITUDE": "13.58249083910",
+        "NAME": "DNA",
+        "CODE": "1009201.0",
+        "PM_NAME": "DNA",
+        "ORIG_NAME": "กฟส.ดำเนินสะดวก",
+        "SUB_NAME": "DNA",
+        "DESCRIPTION": "ID: TAG: 4170ST000000003 NAME_THAI: สถานีไฟฟ้าดำเนินสะดวก ENERGIZING_DATE: 13/11/2543 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.96621973100 LATITUDE: 13.58249083910 NAME: กฟส.ดำเนินสะดวก CODE: 1009201",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.966219731,
+          13.5824908391
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "4177ST000000002",
+        "NAME_THAI": "สถานีไฟฟ้าบางสะพาน 1",
+        "ENERGIZING_DATE": "17/12/2543",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "115.0",
+        "SECONDARY2_kV": "22",
+        "LONGITUDE": "99.51765966590",
+        "LATITUDE": "11.40306717110",
+        "NAME": "BSP",
+        "CODE": "1011101.0",
+        "PM_NAME": "BSP",
+        "ORIG_NAME": "กฟส.บางสะพาน",
+        "SUB_NAME": "BSP",
+        "DESCRIPTION": "ID: TAG: 4177ST000000002 NAME_THAI: สถานีไฟฟ้าบางสะพาน 1 ENERGIZING_DATE: 17/12/2543 PRIMARY_kV: 115 SECONDARY1_kV: 115 SECONDARY2_kV: 22 LONGITUDE: 99.51765966590 LATITUDE: 11.40306717110 NAME: กฟส.บางสะพาน CODE: 1011101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.5176596659,
+          11.4030671711
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "4170ST000000005",
+        "NAME_THAI": "สถานีไฟฟ้าปากท่อ 1",
+        "ENERGIZING_DATE": "16/2/2544",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.86198596130",
+        "LATITUDE": "13.36181271700",
+        "NAME": "PTH",
+        "CODE": "1002301.0",
+        "PM_NAME": "PTH",
+        "ORIG_NAME": "กฟส.ปากท่อ",
+        "SUB_NAME": "PTH",
+        "DESCRIPTION": "ID: TAG: 4170ST000000005 NAME_THAI: สถานีไฟฟ้าปากท่อ 1 ENERGIZING_DATE: 16/2/2544 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.86198596130 LATITUDE: 13.36181271700 NAME: กฟส.ปากท่อ CODE: 1002301",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.8619859613,
+          13.361812717
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000090",
+        "NAME_THAI": "สถานีไฟฟ้าสมุทรสงคราม",
+        "ENERGIZING_DATE": "3/5/2544",
+        "PRIMARY_kV": "22.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "100.06180306200",
+        "LATITUDE": "13.44352061160",
+        "NAME": "SSA",
+        "CODE": "1003101.0",
+        "PM_NAME": "SSA",
+        "ORIG_NAME": "กฟส.เมืองสมุทรสงคราม",
+        "SUB_NAME": "SSA",
+        "DESCRIPTION": "ID: TAG: 41STJA000000090 NAME_THAI: สถานีไฟฟ้าสมุทรสงคราม ENERGIZING_DATE: 3/5/2544 PRIMARY_kV: 22 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 100.06180306200 LATITUDE: 13.44352061160 NAME: กฟส.เมืองสมุทรสงคราม CODE: 1003101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.061803062,
+          13.4435206116
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "4177ST000000003",
+        "NAME_THAI": "สถานีไฟฟ้าบางสะพาน 2",
+        "ENERGIZING_DATE": "26/9/2544",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.48498443540",
+        "LATITUDE": "11.16485727710",
+        "NAME": "BSR",
+        "CODE": "1011101.0",
+        "PM_NAME": "BSR",
+        "ORIG_NAME": "กฟส.บางสะพาน",
+        "SUB_NAME": "BSR",
+        "DESCRIPTION": "ID: TAG: 4177ST000000003 NAME_THAI: สถานีไฟฟ้าบางสะพาน 2 ENERGIZING_DATE: 26/9/2544 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.48498443540 LATITUDE: 11.16485727710 NAME: กฟส.บางสะพาน CODE: 1011101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.4849844354,
+          11.1648572771
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "4186ST000000001",
+        "NAME_THAI": "สถานีไฟฟ้าท่าแซะ",
+        "ENERGIZING_DATE": "20/3/2545",
+        "PRIMARY_kV": "22.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.20505199910",
+        "LATITUDE": "10.72034703840",
+        "NAME": "TSE",
+        "CODE": "1014101.0",
+        "PM_NAME": "TSE",
+        "ORIG_NAME": "กฟส.ท่าแซะ",
+        "SUB_NAME": "TSE",
+        "DESCRIPTION": "ID: TAG: 4186ST000000001 NAME_THAI: สถานีไฟฟ้าท่าแซะ ENERGIZING_DATE: 20/3/2545 PRIMARY_kV: 22 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.20505199910 LATITUDE: 10.72034703840 NAME: กฟส.ท่าแซะ CODE: 1014101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.2050519991,
+          10.7203470384
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "4177ST000000001",
+        "NAME_THAI": "สถานีไฟฟ้ากุยบุรี",
+        "ENERGIZING_DATE": "12/6/2545",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.85061175920",
+        "LATITUDE": "12.04626405210",
+        "NAME": "KUA",
+        "CODE": "1004401.0",
+        "PM_NAME": "KUA",
+        "ORIG_NAME": "กฟส.กุยบุรี",
+        "SUB_NAME": "KUA",
+        "DESCRIPTION": "ID: TAG: 4177ST000000001 NAME_THAI: สถานีไฟฟ้ากุยบุรี ENERGIZING_DATE: 12/6/2545 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.85061175920 LATITUDE: 12.04626405210 NAME: กฟส.กุยบุรี CODE: 1004401",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.8506117592,
+          12.0462640521
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "4177ST000000004",
+        "NAME_THAI": "สถานีไฟฟ้าหัวหิน 2",
+        "ENERGIZING_DATE": "16/5/2546",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "115.0",
+        "SECONDARY2_kV": "22",
+        "LONGITUDE": "99.87938958520",
+        "LATITUDE": "12.57043933250",
+        "NAME": "HUB",
+        "CODE": "1007101.0",
+        "PM_NAME": "HUB",
+        "ORIG_NAME": "กฟส.หัวหิน",
+        "SUB_NAME": "HUB",
+        "DESCRIPTION": "ID: TAG: 4177ST000000004 NAME_THAI: สถานีไฟฟ้าหัวหิน 2 ENERGIZING_DATE: 16/5/2546 PRIMARY_kV: 115 SECONDARY1_kV: 115 SECONDARY2_kV: 22 LONGITUDE: 99.87938958520 LATITUDE: 12.57043933250 NAME: กฟส.หัวหิน CODE: 1007101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.8793895852,
+          12.5704393325
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000089",
+        "NAME_THAI": "สถานีไฟฟ้าหลังสวน",
+        "ENERGIZING_DATE": "9/7/2546",
+        "PRIMARY_kV": "22.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.06579535580",
+        "LATITUDE": "10.01540288710",
+        "NAME": "LSA",
+        "CODE": "1013101.0",
+        "PM_NAME": "LSA",
+        "ORIG_NAME": "กฟส.หลังสวน",
+        "SUB_NAME": "LSA",
+        "DESCRIPTION": "ID: TAG: 41STJA000000089 NAME_THAI: สถานีไฟฟ้าหลังสวน ENERGIZING_DATE: 9/7/2546 PRIMARY_kV: 22 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.06579535580 LATITUDE: 10.01540288710 NAME: กฟส.หลังสวน CODE: 1013101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.0657953558,
+          10.0154028871
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000041",
+        "NAME_THAI": "สถานีไฟฟ้าราชบุรี 1",
+        "ENERGIZING_DATE": "30/10/2546",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.79915989400",
+        "LATITUDE": "13.52898100440",
+        "NAME": "RBA",
+        "CODE": "1002101.0",
+        "PM_NAME": "RBA",
+        "ORIG_NAME": "กฟส.เมืองราชบุรี",
+        "SUB_NAME": "RBA",
+        "DESCRIPTION": "ID: TAG: 41STJA000000041 NAME_THAI: สถานีไฟฟ้าราชบุรี 1 ENERGIZING_DATE: 30/10/2546 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.79915989400 LATITUDE: 13.52898100440 NAME: กฟส.เมืองราชบุรี CODE: 1002101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.799159894,
+          13.5289810044
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "4170ST000000001",
+        "NAME_THAI": "สถานีไฟฟ้าราชบุรี 3 (ชั่วคราว)",
+        "ENERGIZING_DATE": "16/12/2547",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.79514293750",
+        "LATITUDE": "13.53288495960",
+        "NAME": "RBU",
+        "CODE": "1002101.0",
+        "PM_NAME": "RBU",
+        "ORIG_NAME": "กฟส.เมืองราชบุรี",
+        "SUB_NAME": "RBU",
+        "DESCRIPTION": "ID: TAG: 4170ST000000001 NAME_THAI: สถานีไฟฟ้าราชบุรี 3 (ชั่วคราว) ENERGIZING_DATE: 16/12/2547 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.79514293750 LATITUDE: 13.53288495960 NAME: กฟส.เมืองราชบุรี CODE: 1002101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.7951429375,
+          13.5328849596
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "4176ST000000003",
+        "NAME_THAI": "สถานีไฟฟ้าชะอำ 2",
+        "ENERGIZING_DATE": "24/7/2549",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.92784605380",
+        "LATITUDE": "12.71756503100",
+        "NAME": "CAB",
+        "CODE": "1010101.0",
+        "PM_NAME": "CAB",
+        "ORIG_NAME": "กฟส.ชะอำ",
+        "SUB_NAME": "CAB",
+        "DESCRIPTION": "ID: TAG: 4176ST000000003 NAME_THAI: สถานีไฟฟ้าชะอำ 2 ENERGIZING_DATE: 24/7/2549 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.92784605380 LATITUDE: 12.71756503100 NAME: กฟส.ชะอำ CODE: 1010101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.9278460538,
+          12.717565031
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "4170ST000000002",
+        "NAME_THAI": "สถานีไฟฟ้าจอมบึง",
+        "ENERGIZING_DATE": "25/7/2549",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.64105672800",
+        "LATITUDE": "13.61528676610",
+        "NAME": "CBN",
+        "CODE": "1012101.0",
+        "PM_NAME": "CBN",
+        "ORIG_NAME": "กฟส.จอมบึง",
+        "SUB_NAME": "CBN",
+        "DESCRIPTION": "ID: TAG: 4170ST000000002 NAME_THAI: สถานีไฟฟ้าจอมบึง ENERGIZING_DATE: 25/7/2549 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.64105672800 LATITUDE: 13.61528676610 NAME: กฟส.จอมบึง CODE: 1012101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.641056728,
+          13.6152867661
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000083",
+        "NAME_THAI": "สถานีไฟฟ้าหัวหิน 3",
+        "ENERGIZING_DATE": "25/6/2550",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.95260321020",
+        "LATITUDE": "12.53493716440",
+        "NAME": "HUC",
+        "CODE": "1007101.0",
+        "PM_NAME": "HUC",
+        "ORIG_NAME": "กฟส.หัวหิน",
+        "SUB_NAME": "HUC",
+        "DESCRIPTION": "ID: TAG: 41STJA000000083 NAME_THAI: สถานีไฟฟ้าหัวหิน 3 ENERGIZING_DATE: 25/6/2550 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.95260321020 LATITUDE: 12.53493716440 NAME: กฟส.หัวหิน CODE: 1007101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.9526032102,
+          12.5349371644
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000022",
+        "NAME_THAI": "สถานีไฟฟ้าเพชรบุรี 2",
+        "ENERGIZING_DATE": "9/12/2551",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "100.04993653300",
+        "LATITUDE": "13.01270039370",
+        "NAME": "PBB",
+        "CODE": "1001101.0",
+        "PM_NAME": "PBB",
+        "ORIG_NAME": "กฟส.เมืองเพชรบุรี",
+        "SUB_NAME": "PBB",
+        "DESCRIPTION": "ID: TAG: 41STJA000000022 NAME_THAI: สถานีไฟฟ้าเพชรบุรี 2 ENERGIZING_DATE: 9/12/2551 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 100.04993653300 LATITUDE: 13.01270039370 NAME: กฟส.เมืองเพชรบุรี CODE: 1001101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.049936533,
+          13.0127003937
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "4171ST000000003",
+        "NAME_THAI": "สถานีไฟฟ้าหนองปลาหมอ",
+        "ENERGIZING_DATE": "20/3/2552",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.7671099",
+        "LATITUDE": "13.7949104",
+        "NAME": "NOM",
+        "CODE": "1015102.0",
+        "PM_NAME": "NOM",
+        "ORIG_NAME": "กฟส.หนองปลาหมอ",
+        "SUB_NAME": "NOM",
+        "DESCRIPTION": "ID: TAG: 4171ST000000003 NAME_THAI: สถานีไฟฟ้าหนองปลาหมอ ENERGIZING_DATE: 20/3/2552 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.7671099 LATITUDE: 13.7949104 NAME: กฟส.หนองปลาหมอ CODE: 1015102",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.7671099,
+          13.7949104
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000086",
+        "NAME_THAI": "สถานีไฟฟ้าชุมพร 1",
+        "ENERGIZING_DATE": "13/5/2552",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.11762345650",
+        "LATITUDE": "10.50333669500",
+        "NAME": "CPA",
+        "CODE": "1005101.0",
+        "PM_NAME": "CPA",
+        "ORIG_NAME": "กฟส.เมืองชุมพร",
+        "SUB_NAME": "CPA",
+        "DESCRIPTION": "ID: TAG: 41STJA000000086 NAME_THAI: สถานีไฟฟ้าชุมพร 1 ENERGIZING_DATE: 13/5/2552 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.11762345650 LATITUDE: 10.50333669500 NAME: กฟส.เมืองชุมพร CODE: 1005101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.1176234565,
+          10.503336695
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000221",
+        "NAME_THAI": "สถานีไฟฟ้าชุมพร 2",
+        "ENERGIZING_DATE": "12/7/2553",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.21716905300",
+        "LATITUDE": "10.43571463970",
+        "NAME": "CPB",
+        "CODE": "1005401.0",
+        "PM_NAME": "CPB",
+        "ORIG_NAME": "กฟส.ปากน้ำชุมพร",
+        "SUB_NAME": "CPB",
+        "DESCRIPTION": "ID: TAG: 41STJA000000221 NAME_THAI: สถานีไฟฟ้าชุมพร 2 ENERGIZING_DATE: 12/7/2553 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.21716905300 LATITUDE: 10.43571463970 NAME: กฟส.ปากน้ำชุมพร CODE: 1005401",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.217169053,
+          10.4357146397
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000241",
+        "NAME_THAI": "สถานีไฟฟ้าเขาย้อย 2",
+        "ENERGIZING_DATE": "19/9/2555",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.78645958060",
+        "LATITUDE": "13.28616918140",
+        "NAME": "KHZ",
+        "CODE": "1001601.0",
+        "PM_NAME": "KHZ",
+        "ORIG_NAME": "กฟส.เขาย้อย",
+        "SUB_NAME": "KHZ",
+        "DESCRIPTION": "ID: TAG: 41STJA000000241 NAME_THAI: สถานีไฟฟ้าเขาย้อย 2 ENERGIZING_DATE: 19/9/2555 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.78645958060 LATITUDE: 13.28616918140 NAME: กฟส.เขาย้อย CODE: 1001601",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.7864595806,
+          13.2861691814
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000202",
+        "NAME_THAI": "สถานีไฟฟ้านิคมอุตสาหกรรมราชบุรี (ชั่วคราว)",
+        "ENERGIZING_DATE": "12/10/2555",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.84353522870",
+        "LATITUDE": "13.64487382150",
+        "NAME": "RIU",
+        "CODE": "1009101.0",
+        "PM_NAME": "RIU",
+        "ORIG_NAME": "กฟส.โพธาราม",
+        "SUB_NAME": "RIU",
+        "DESCRIPTION": "ID: TAG: 41STJA000000202 NAME_THAI: สถานีไฟฟ้านิคมอุตสาหกรรมราชบุรี (ชั่วคราว) ENERGIZING_DATE: 12/10/2555 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.84353522870 LATITUDE: 13.64487382150 NAME: กฟส.โพธาราม CODE: 1009101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.8435352287,
+          13.6448738215
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000181",
+        "NAME_THAI": "สถานีไฟฟ้าหัวหิน 4 (ชั่วคราว)",
+        "ENERGIZING_DATE": "25/5/2557",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.86415951710",
+        "LATITUDE": "12.58686374600",
+        "NAME": "HUU",
+        "CODE": "1007102.0",
+        "PM_NAME": "HUU",
+        "ORIG_NAME": "กฟส.หนองพลับ",
+        "SUB_NAME": "HUU",
+        "DESCRIPTION": "ID: TAG: 41STJA000000181 NAME_THAI: สถานีไฟฟ้าหัวหิน 4 (ชั่วคราว) ENERGIZING_DATE: 25/5/2557 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.86415951710 LATITUDE: 12.58686374600 NAME: กฟส.หนองพลับ CODE: 1007102",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.8641595171,
+          12.586863746
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000441",
+        "NAME_THAI": "สถานีไฟฟ้าเพชรบุรี 1",
+        "ENERGIZING_DATE": "17/2/2560",
+        "PRIMARY_kV": "22.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.94237967020",
+        "LATITUDE": "13.08969115730",
+        "NAME": "PBA",
+        "CODE": "1001101.0",
+        "PM_NAME": "PBA",
+        "ORIG_NAME": "กฟส.เมืองเพชรบุรี",
+        "SUB_NAME": "PBA",
+        "DESCRIPTION": "ID: TAG: 41STJA000000441 NAME_THAI: สถานีไฟฟ้าเพชรบุรี 1 ENERGIZING_DATE: 17/2/2560 PRIMARY_kV: 22 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.94237967020 LATITUDE: 13.08969115730 NAME: กฟส.เมืองเพชรบุรี CODE: 1001101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.9423796702,
+          13.0896911573
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000281",
+        "NAME_THAI": "สถานีไฟฟ้าโพธาราม 2",
+        "ENERGIZING_DATE": "7/7/2560",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.80308905630",
+        "LATITUDE": "13.71978491080",
+        "NAME": "PTS",
+        "CODE": "1009106.0",
+        "PM_NAME": "PTS",
+        "ORIG_NAME": "กฟส.นางแก้ว",
+        "SUB_NAME": "PTS",
+        "DESCRIPTION": "ID: TAG: 41STJA000000281 NAME_THAI: สถานีไฟฟ้าโพธาราม 2 ENERGIZING_DATE: 7/7/2560 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.80308905630 LATITUDE: 13.71978491080 NAME: กฟส.นางแก้ว CODE: 1009106",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.8030890563,
+          13.7197849108
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000361",
+        "NAME_THAI": "สถานีไฟฟ้าราชบุรี 3",
+        "ENERGIZING_DATE": "13/8/2562",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.78797475660",
+        "LATITUDE": "13.56387148510",
+        "NAME": "RBC",
+        "CODE": "1002101.0",
+        "PM_NAME": "RBC",
+        "ORIG_NAME": "กฟส.เมืองราชบุรี",
+        "SUB_NAME": "RBC",
+        "DESCRIPTION": "ID: TAG: 41STJA000000361 NAME_THAI: สถานีไฟฟ้าราชบุรี 3 ENERGIZING_DATE: 13/8/2562 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.78797475660 LATITUDE: 13.56387148510 NAME: กฟส.เมืองราชบุรี CODE: 1002101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.7879747566,
+          13.5638714851
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000081",
+        "NAME_THAI": "สถานีไฟฟ้าชะอำ 1",
+        "ENERGIZING_DATE": "8/7/2563",
+        "PRIMARY_kV": "22.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.95712547010",
+        "LATITUDE": "12.81485193780",
+        "NAME": "CAA",
+        "CODE": "1010101.0",
+        "PM_NAME": "CAA",
+        "ORIG_NAME": "กฟส.ชะอำ",
+        "SUB_NAME": "CAA",
+        "DESCRIPTION": "ID: TAG: 41STJA000000081 NAME_THAI: สถานีไฟฟ้าชะอำ 1 ENERGIZING_DATE: 8/7/2563 PRIMARY_kV: 22 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.95712547010 LATITUDE: 12.81485193780 NAME: กฟส.ชะอำ CODE: 1010101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.9571254701,
+          12.8148519378
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000421",
+        "NAME_THAI": "สถานีไฟฟ้าปะทิว",
+        "ENERGIZING_DATE": "24/3/2564",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.38772799330",
+        "LATITUDE": "10.88037016850",
+        "NAME": "QTA",
+        "CODE": "1014103.0",
+        "PM_NAME": "QTA",
+        "ORIG_NAME": "กฟส.ดอนยาง",
+        "SUB_NAME": "QTA",
+        "DESCRIPTION": "ID: TAG: 41STJA000000421 NAME_THAI: สถานีไฟฟ้าปะทิว ENERGIZING_DATE: 24/3/2564 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.38772799330 LATITUDE: 10.88037016850 NAME: กฟส.ดอนยาง CODE: 1014103",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.3877279933,
+          10.8803701685
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000581",
+        "NAME_THAI": "สถานีไฟฟ้าสวนผึ้ง",
+        "ENERGIZING_DATE": "17/3/2565",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.40317062700",
+        "LATITUDE": "13.54194794780",
+        "NAME": "XPA",
+        "CODE": "1012201.0",
+        "PM_NAME": "XPA",
+        "ORIG_NAME": "กฟส.สวนผึ้ง",
+        "SUB_NAME": "XPA",
+        "DESCRIPTION": "ID: TAG: 41STJA000000581 NAME_THAI: สถานีไฟฟ้าสวนผึ้ง ENERGIZING_DATE: 17/3/2565 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.40317062700 LATITUDE: 13.54194794780 NAME: กฟส.สวนผึ้ง CODE: 1012201",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.403170627,
+          13.5419479478
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000521",
+        "NAME_THAI": "สถานีไฟฟ้าชะอำ 3",
+        "ENERGIZING_DATE": "7/6/2565",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.95976234170",
+        "LATITUDE": "12.75203395200",
+        "NAME": "CAC",
+        "CODE": "1010101.0",
+        "PM_NAME": "CAC",
+        "ORIG_NAME": "กฟส.ชะอำ",
+        "SUB_NAME": "CAC",
+        "DESCRIPTION": "ID: TAG: 41STJA000000521 NAME_THAI: สถานีไฟฟ้าชะอำ 3 ENERGIZING_DATE: 7/6/2565 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.95976234170 LATITUDE: 12.75203395200 NAME: กฟส.ชะอำ CODE: 1010101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.9597623417,
+          12.752033952
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000044",
+        "NAME_THAI": "สถานีไฟฟ้าราชบุรี 2",
+        "ENERGIZING_DATE": "30/4/2567",
+        "PRIMARY_kV": "22.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.79456243000",
+        "LATITUDE": "13.50494207790",
+        "NAME": "RBB",
+        "CODE": "1002101.0",
+        "PM_NAME": "RBB",
+        "ORIG_NAME": "กฟส.เมืองราชบุรี",
+        "SUB_NAME": "RBB",
+        "DESCRIPTION": "ID: TAG: 41STJA000000044 NAME_THAI: สถานีไฟฟ้าราชบุรี 2 ENERGIZING_DATE: 30/4/2567 PRIMARY_kV: 22 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.79456243000 LATITUDE: 13.50494207790 NAME: กฟส.เมืองราชบุรี CODE: 1002101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.79456243,
+          13.5049420779
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000088",
+        "NAME_THAI": "สถานีไฟฟ้าระนอง 1",
+        "ENERGIZING_DATE": "20/5/2567",
+        "PRIMARY_kV": "33.0",
+        "SECONDARY1_kV": "33.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "98.59501014020",
+        "LATITUDE": "9.74345012556",
+        "NAME": "RNA",
+        "CODE": "1006101.0",
+        "PM_NAME": "RNA",
+        "ORIG_NAME": "กฟส.เมืองระนอง",
+        "SUB_NAME": "RNA",
+        "DESCRIPTION": "ID: TAG: 41STJA000000088 NAME_THAI: สถานีไฟฟ้าระนอง 1 ENERGIZING_DATE: 20/5/2567 PRIMARY_kV: 33 SECONDARY1_kV: 33 SECONDARY2_kV: - LONGITUDE: 98.59501014020 LATITUDE: 9.74345012556 NAME: กฟส.เมืองระนอง CODE: 1006101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.5950101402,
+          9.74345012556
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000621",
+        "NAME_THAI": "สถานีไฟฟ้าท่ายาง",
+        "ENERGIZING_DATE": "1/9/2567",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.90611604330",
+        "LATITUDE": "12.91865326740",
+        "NAME": "TNA",
+        "CODE": "1001301.0",
+        "PM_NAME": "TNA",
+        "ORIG_NAME": "กฟส.ท่ายาง",
+        "SUB_NAME": "TNA",
+        "DESCRIPTION": "ID: TAG: 41STJA000000621 NAME_THAI: สถานีไฟฟ้าท่ายาง ENERGIZING_DATE: 1/9/2567 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.90611604330 LATITUDE: 12.91865326740 NAME: กฟส.ท่ายาง CODE: 1001301",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.9061160433,
+          12.9186532674
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000661",
+        "NAME_THAI": "สถานีไฟฟ้าปากท่อ 2",
+        "ENERGIZING_DATE": "20/11/2567",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.72989426690",
+        "LATITUDE": "13.41532916860",
+        "NAME": "PTI",
+        "CODE": "1002301.0",
+        "PM_NAME": "PTI",
+        "ORIG_NAME": "กฟส.ปากท่อ",
+        "SUB_NAME": "PTI",
+        "DESCRIPTION": "ID: TAG: 41STJA000000661 NAME_THAI: สถานีไฟฟ้าปากท่อ 2 ENERGIZING_DATE: 20/11/2567 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.72989426690 LATITUDE: 13.41532916860 NAME: กฟส.ปากท่อ CODE: 1002301",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.7298942669,
+          13.4153291686
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000721",
+        "NAME_THAI": "สถานีไฟฟ้าบางแพ (ชั่วคราว)",
+        "ENERGIZING_DATE": "-",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.93822061040",
+        "LATITUDE": "13.67948387680",
+        "NAME": "BAU",
+        "CODE": "1009401.0",
+        "PM_NAME": "BAU",
+        "ORIG_NAME": "กฟส.บางแพ",
+        "SUB_NAME": "BAU",
+        "DESCRIPTION": "ID: TAG: 41STJA000000721 NAME_THAI: สถานีไฟฟ้าบางแพ (ชั่วคราว) ENERGIZING_DATE: - PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.93822061040 LATITUDE: 13.67948387680 NAME: กฟส.บางแพ CODE: 1009401",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.9382206104,
+          13.6794838768
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000701",
+        "NAME_THAI": "สถานีไฟฟ้าสวี",
+        "ENERGIZING_DATE": "-",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.08363524700",
+        "LATITUDE": "10.25766984010",
+        "NAME": "SWN",
+        "CODE": "1013201.0",
+        "PM_NAME": "SWN",
+        "ORIG_NAME": "กฟส.สวี",
+        "SUB_NAME": "SWN",
+        "DESCRIPTION": "ID: TAG: 41STJA000000701 NAME_THAI: สถานีไฟฟ้าสวี ENERGIZING_DATE: - PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.08363524700 LATITUDE: 10.25766984010 NAME: กฟส.สวี CODE: 1013201",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.083635247,
+          10.2576698401
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STIA000001284",
+        "NAME_THAI": "สถานีไฟฟ้าบ้านโป่ง 3",
+        "ENERGIZING_DATE": "17/01/2567",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.92202777550",
+        "LATITUDE": "13.79425423900",
+        "NAME": "BPC",
+        "CODE": "1015101.0",
+        "PM_NAME": "BPC",
+        "ORIG_NAME": "กฟส.บ้านโป่ง",
+        "SUB_NAME": "BPC",
+        "DESCRIPTION": "ID: TAG: 41STIA000001284 NAME_THAI: สถานีไฟฟ้าบ้านโป่ง 3 ENERGIZING_DATE: 17/01/2567 PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.92202777550 LATITUDE: 13.79425423900 NAME: กฟส.บ้านโป่ง CODE: 1015101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.9220277755,
+          13.794254239
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000085",
+        "NAME_THAI": "สถานีไฟฟ้าประจวบคีรีขันธ์",
+        "ENERGIZING_DATE": "22/08/2554",
+        "PRIMARY_kV": "22.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.73752499930",
+        "LATITUDE": "11.83397798210",
+        "NAME": "PDA",
+        "CODE": "1004101.0",
+        "PM_NAME": "PDA",
+        "ORIG_NAME": "กฟส.เมืองประจวบคีรีขันธ์",
+        "SUB_NAME": "PDA",
+        "DESCRIPTION": "ID: TAG: 41STJA000000085 NAME_THAI: สถานีไฟฟ้าประจวบคีรีขันธ์ ENERGIZING_DATE: 22/08/2554 PRIMARY_kV: 22 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.73752499930 LATITUDE: 11.83397798210 NAME: กฟส.เมืองประจวบคีรีขันธ์ CODE: 1004101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.7375249993,
+          11.8339779821
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STJA000000082",
+        "NAME_THAI": "สถานีไฟฟ้าปราณบุรี",
+        "ENERGIZING_DATE": "22/08/2554",
+        "PRIMARY_kV": "22.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "-",
+        "LONGITUDE": "99.88350177720",
+        "LATITUDE": "12.35899876530",
+        "NAME": "PNA",
+        "CODE": "1008101.0",
+        "PM_NAME": "PNA",
+        "ORIG_NAME": "กฟส.ปราณบุรี",
+        "SUB_NAME": "PNA",
+        "DESCRIPTION": "ID: TAG: 41STJA000000082 NAME_THAI: สถานีไฟฟ้าปราณบุรี ENERGIZING_DATE: 22/08/2554 PRIMARY_kV: 22 SECONDARY1_kV: 22 SECONDARY2_kV: - LONGITUDE: 99.88350177720 LATITUDE: 12.35899876530 NAME: กฟส.ปราณบุรี CODE: 1008101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.8835017772,
+          12.3589987653
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "41STIA000000031",
+        "NAME_THAI": "สถานีไฟฟ้าบ้านโป่ง 2",
+        "ENERGIZING_DATE": "4/08/2554",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "115.0",
+        "SECONDARY2_kV": "22",
+        "LONGITUDE": "99.87092220820",
+        "LATITUDE": "13.85325941210",
+        "NAME": "BPB",
+        "CODE": "1015101.0",
+        "PM_NAME": "BPB",
+        "ORIG_NAME": "กฟส.บ้านโป่ง",
+        "SUB_NAME": "BPB",
+        "DESCRIPTION": "ID: TAG: 41STIA000000031 NAME_THAI: สถานีไฟฟ้าบ้านโป่ง 2 ENERGIZING_DATE: 4/08/2554 PRIMARY_kV: 115 SECONDARY1_kV: 115 SECONDARY2_kV: 22 LONGITUDE: 99.87092220820 LATITUDE: 13.85325941210 NAME: กฟส.บ้านโป่ง CODE: 1015101",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.8709222082,
+          13.8532594121
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "",
+        "NAME_THAI": "สถานีไฟฟ้าบางคนที",
+        "ENERGIZING_DATE": "",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "",
+        "LONGITUDE": "99.9721819",
+        "LATITUDE": "13.4835764",
+        "NAME": "KHA",
+        "CODE": "",
+        "PM_NAME": "KHA",
+        "SUB_NAME": "KHA",
+        "DESCRIPTION": "ID: TAG: NAME_THAI: สถานีไฟฟ้าบางคนที ENERGIZING_DATE: PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: LONGITUDE: 99.9721819 LATITUDE: 13.4835764 NAME: CODE:",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.9721819,
+          13.4835764
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "",
+        "NAME_THAI": "สถานีไฟฟ้าหัวหิน 4",
+        "ENERGIZING_DATE": "",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "",
+        "LONGITUDE": "99.9508091",
+        "LATITUDE": "12.6123699",
+        "NAME": "HUD",
+        "CODE": "",
+        "PM_NAME": "HUD",
+        "SUB_NAME": "HUD",
+        "DESCRIPTION": "ID: TAG: NAME_THAI: สถานีไฟฟ้าหัวหิน 4 ENERGIZING_DATE: PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: LONGITUDE: 99.9508091 LATITUDE: 12.6123699 NAME: CODE:",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.9508091,
+          12.6123699
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "",
+        "NAME_THAI": "สถานีไฟฟ้าแก่งกระจาน (ถาวร)",
+        "ENERGIZING_DATE": "",
+        "PRIMARY_kV": "22.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "",
+        "LONGITUDE": "99.697159",
+        "LATITUDE": "12.899136",
+        "NAME": "KDJ",
+        "CODE": "",
+        "PM_NAME": "KDJ",
+        "SUB_NAME": "KDJ",
+        "DESCRIPTION": "ID: TAG: NAME_THAI: สถานีไฟฟ้าแก่งกระจาน (ถาวร) ENERGIZING_DATE: PRIMARY_kV: 22 SECONDARY1_kV: 22 SECONDARY2_kV: LONGITUDE: 99.697159 LATITUDE: 12.899136 NAME: CODE:",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.697159,
+          12.899136
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "",
+        "NAME_THAI": "สถานีไฟฟ้าระนอง 3",
+        "ENERGIZING_DATE": "",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "33.0",
+        "SECONDARY2_kV": "",
+        "LONGITUDE": "98.6333933",
+        "LATITUDE": "9.945769",
+        "NAME": "RNC",
+        "CODE": "",
+        "PM_NAME": "RNC",
+        "SUB_NAME": "RNC",
+        "DESCRIPTION": "ID: TAG: NAME_THAI: สถานีไฟฟ้าระนอง 3 ENERGIZING_DATE: PRIMARY_kV: 115 SECONDARY1_kV: 33 SECONDARY2_kV: LONGITUDE: 98.6333933 LATITUDE: 9.945769 NAME: CODE:",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.6333933,
+          9.945769
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "",
+        "NAME_THAI": "สถานีไฟฟ้าบ้านโป่ง 1",
+        "ENERGIZING_DATE": "",
+        "PRIMARY_kV": "22.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "22",
+        "LONGITUDE": "99.9577427",
+        "LATITUDE": "13.7914455",
+        "NAME": "BPA",
+        "CODE": "",
+        "PM_NAME": "BPA",
+        "SUB_NAME": "BPA",
+        "DESCRIPTION": "ID: TAG: NAME_THAI: สถานีไฟฟ้าบ้านโป่ง 1 ENERGIZING_DATE: PRIMARY_kV: 22 SECONDARY1_kV: 22 SECONDARY2_kV: 22 LONGITUDE: 99.9577427 LATITUDE: 13.7914455 NAME: CODE:",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.9577427,
+          13.7914455
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "",
+        "NAME_THAI": "สถานีไฟฟ้าท่ามะกา",
+        "ENERGIZING_DATE": "",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "",
+        "LONGITUDE": "99.7711684",
+        "LATITUDE": "13.9109079",
+        "NAME": "TMK",
+        "CODE": "",
+        "PM_NAME": "TMK",
+        "SUB_NAME": "TMK",
+        "DESCRIPTION": "ID: TAG: NAME_THAI: สถานีไฟฟ้าท่ามะกา ENERGIZING_DATE: PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: LONGITUDE: 99.7711684 LATITUDE: 13.9109079 NAME: CODE:",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.7711684,
+          13.9109079
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "",
+        "NAME_THAI": "สถานีไฟฟ้าท่าม่วง2(ชค.)",
+        "ENERGIZING_DATE": "",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "",
+        "LONGITUDE": "99.6339034",
+        "LATITUDE": "13.8222752",
+        "NAME": "TMV",
+        "CODE": "",
+        "PM_NAME": "TMV",
+        "SUB_NAME": "TMV",
+        "DESCRIPTION": "ID: TAG: NAME_THAI: สถานีไฟฟ้าท่าม่วง2(ชค.) ENERGIZING_DATE: PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: LONGITUDE: 99.6339034 LATITUDE: 13.8222752 NAME: CODE:",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.6339034,
+          13.8222752
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "",
+        "NAME_THAI": "สถานีไฟฟ้าสมุทรสาคร 5",
+        "ENERGIZING_DATE": "",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "",
+        "LONGITUDE": "100.1326459",
+        "LATITUDE": "13.5093514",
+        "NAME": "SME",
+        "CODE": "",
+        "PM_NAME": "SME",
+        "SUB_NAME": "SME",
+        "DESCRIPTION": "ID: TAG: NAME_THAI: สถานีไฟฟ้าสมุทรสาคร 5 ENERGIZING_DATE: PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: LONGITUDE: 100.1326459 LATITUDE: 13.5093514 NAME: CODE:",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.1326459,
+          13.5093514
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ID": "",
+        "TAG": "",
+        "NAME_THAI": "สถานีไฟฟ้าบ้านแพ้ว",
+        "ENERGIZING_DATE": "",
+        "PRIMARY_kV": "115.0",
+        "SECONDARY1_kV": "22.0",
+        "SECONDARY2_kV": "",
+        "LONGITUDE": "100.117004",
+        "LATITUDE": "13.5665344",
+        "NAME": "BNP",
+        "CODE": "",
+        "PM_NAME": "BNP",
+        "SUB_NAME": "BNP",
+        "DESCRIPTION": "ID: TAG: NAME_THAI: สถานีไฟฟ้าบ้านแพ้ว ENERGIZING_DATE: PRIMARY_kV: 115 SECONDARY1_kV: 22 SECONDARY2_kV: LONGITUDE: 100.117004 LATITUDE: 13.5665344 NAME: CODE:",
+        "LAYER": "SUBSTATION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.117004,
+          13.5665344
+        ]
+      }
+    }
+  ]
+}

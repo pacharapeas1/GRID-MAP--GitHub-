@@ -1,0 +1,4467 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRID-MAP</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #0f172a;
+      color: #0f172a;
+    }
+    #appWrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+    }
+    #map {
+      flex: 1;
+      height: 100%;
+      z-index: 1;
+    }
+    #btnTogglePanel {
+      position: fixed;
+      top: 14px;
+      right: 376px;
+      z-index: 1200;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+      transition: right 0.2s ease, background 0.15s ease;
+    }
+    #btnTogglePanel:hover {
+      background: #f1f5f9;
+    }
+    #btnTogglePanel.is-collapsed {
+      right: 12px;
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1e40af;
+    }
+    #sidePanel {
+      width: 364px;
+      max-width: 92vw;
+      height: 100%;
+      background: #f8fafc;
+      border-left: 1px solid #cbd5e1;
+      overflow-y: auto;
+      padding: 12px;
+      z-index: 1000;
+      transition: width 0.2s ease, padding 0.2s ease, opacity 0.2s ease;
+    }
+    #sidePanel.collapsed {
+      width: 0;
+      padding: 0;
+      border-left: none;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    .title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .sub-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+    .muted {
+      font-size: 11px;
+      color: #64748b;
+    }
+    .row-gap {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-danger {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+    .active-tool {
+      background: #1d4ed8 !important;
+      color: #ffffff !important;
+      border-color: #1e3a8a !important;
+    }
+    .aoj-sub-list {
+      margin: 2px 0 6px 16px;
+      padding-left: 8px;
+      border-left: 2px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .aoj-multi-swatch {
+      display: inline-flex;
+      gap: 2px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .aoj-multi-swatch span {
+      width: 7px;
+      height: 11px;
+      border-radius: 2px;
+      display: inline-block;
+      border: 1px solid rgba(15, 23, 42, 0.35);
+    }
+    .input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12px;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .input:disabled {
+      background: #e2e8f0;
+      color: #94a3b8;
+      border-color: #cbd5e1;
+      cursor: not-allowed;
+    }
+    .station-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      max-height: 110px;
+      overflow-y: auto;
+      padding: 4px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      background: #f8fafc;
+    }
+    .st-chip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .feeder-list {
+      max-height: 150px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 4px;
+      background: #f8fafc;
+    }
+    .feeder-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 6px;
+      font-size: 11.5px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .feeder-item:hover { background: #e2e8f0; }
+    .feeder-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fdr-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+      border: 1px solid rgba(0,0,0,0.25);
+    }
+    .layer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 0;
+      font-size: 11.5px;
+    }
+    .layer-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .cnt-badge {
+      font-size: 10.5px;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .mode-hint {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    .pin-list-mini {
+      max-height: 115px;
+      overflow-y: auto;
+      margin-top: 6px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 4px;
+      background: #f8fafc;
+    }
+    .pin-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 3px 5px;
+      font-size: 11px;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .pin-item-row:last-child { border-bottom: none; }
+    .pin-item-label {
+      flex: 1;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pin-mini-actions { display: flex; gap: 3px; }
+    .pin-mini-btn {
+      padding: 1px 5px;
+      font-size: 10px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+    }
+    .sum-group {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .sum-group-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .sum-cmd {
+      margin-bottom: 6px;
+      padding-left: 4px;
+    }
+    .sum-cmd-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .sum-detail {
+      font-size: 11px;
+      color: #334155;
+      line-height: 1.4;
+      padding-left: 10px;
+    }
+    .eq-click-link {
+      color: #1d4ed8;
+      text-decoration: underline;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .sv-link-btn {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: #0f766e;
+      color: #ffffff !important;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .sv-link-btn:hover {
+      background: #115e59;
+    }
+    .facility-id-label {
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 10px;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .sub-tooltip {
+      background: #4c1d95;
+      color: #ffffff;
+      border: 1px solid #ede9fe;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .pin-name-tooltip {
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #ffffff;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+    }
+    .route-badge-tooltip {
+      background: #1d4ed8;
+      color: #ffffff;
+      border: 1px solid #ffffff;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
+    .aoj-tag-6, .aoj-tag-15, .aoj-tag-30, .aoj-tag-55 {
+      pointer-events: auto !important;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+    .aoj-tag-crossed {
+      transform: scale(1.06);
+      border: 2px solid #ffffff !important;
+      box-shadow: 0 0 0 2.5px var(--aoj-accent, currentColor), 0 3px 10px rgba(0, 0, 0, 0.5) !important;
+      font-weight: 800 !important;
+      z-index: 880 !important;
+    }
+    .aoj-tag-6:hover, .aoj-tag-15:hover, .aoj-tag-30:hover, .aoj-tag-55:hover,
+    .aoj-tag-active {
+      transform: scale(1.12);
+      border: 2px solid #ffffff !important;
+      box-shadow: 0 0 0 3.5px var(--aoj-accent, currentColor), 0 6px 16px rgba(0, 0, 0, 0.58) !important;
+      z-index: 950 !important;
+    }
+    .aoj-tag-6 {
+      background: rgba(15, 23, 42, 0.9);
+      color: #ffffff;
+      border: 1.5px solid #ffffff;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
+    .aoj-tag-15 {
+      background: rgba(30, 58, 138, 0.92);
+      color: #ffffff;
+      border: 1.5px solid #ffffff;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+    .aoj-tag-30 {
+      background: rgba(15, 118, 110, 0.92);
+      color: #ffffff;
+      border: 1px solid #ffffff;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.28);
+    }
+    .aoj-tag-55 {
+      background: rgba(255, 255, 255, 0.95);
+      color: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 10px;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+    }
+    .eq-svg-wrap, .custom-pin-wrap, .measure-node-wrap {
+      background: transparent !important;
+      border: none !important;
+    }
+    .draggable-node { cursor: grab; touch-action: none; }
+  </style>
+</head>
+<body>
+  <div id="appWrap">
+    <div id="map"></div>
+
+    <button id="btnTogglePanel" type="button" title="ซ่อน/เปิดแถบเครื่องมือ">
+      <span id="togglePanelArrow">▶</span>
+      <span id="togglePanelText">ซ่อน</span>
+    </button>
+
+    <aside id="sidePanel">
+      <div class="card">
+        <div class="title" style="margin-bottom:6px;">เลือกสถานี และ วงจร 5 หลัก</div>
+        <div class="row-gap" style="justify-content:space-between; margin-bottom:4px;">
+          <span id="stationStat" class="muted">สถานี: ทุกสถานี</span>
+          <button id="btnClearStations" class="btn" type="button">ล้างสถานี</button>
+        </div>
+        <div id="stationGrid" class="station-grid" style="margin-bottom:8px;"></div>
+
+        <input id="feederSearch" class="input" type="text" placeholder="ค้นหาวงจร เช่น BAU01, DNA06..." style="margin-bottom:6px;" />
+        <div class="row-gap" style="justify-content:space-between; margin-bottom:6px;">
+          <span id="feederStat" class="muted">เลือกแล้ว 0 / 0 วงจร</span>
+          <div class="row-gap">
+            <button id="btnSelectShown" class="btn" type="button">เลือกที่แสดง</button>
+            <button id="btnClearFeeders" class="btn" type="button">ล้างวงจร</button>
+          </div>
+        </div>
+        <div id="feederList" class="feeder-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="sub-title">ค้นหารหัสสั่งการ / FACILITYID</div>
+        <div class="row-gap" style="margin-bottom:6px;">
+          <input id="cmdSearchInput" class="input" type="text" placeholder="กรอกรหัส เช่น BAU01VB-01, DNA06S-192..." style="flex:1; width:auto;" />
+          <button id="btnFindCmd" class="btn btn-primary" type="button">ค้นหา</button>
+          <button id="btnClearCmd" class="btn" type="button">ล้าง</button>
+        </div>
+        <div id="cmdSearchResult" class="muted">ค้นหาจากข้อมูลอุปกรณ์ทั้งหมด</div>
+      </div>
+
+      <div class="card">
+        <div class="sub-title">โหมดการทำงาน & เครื่องมือวัดระยะ / ปักหมุด</div>
+        <div class="row-gap" style="margin-bottom:6px;">
+          <button id="btnNormal" class="btn active-tool" type="button">โหมดปกติ</button>
+          <button id="btnPin" class="btn" type="button">ปักหมุด</button>
+          <button id="btnLineTrace" class="btn" type="button">วัดตามสาย</button>
+          <button id="btnRuler" class="btn" type="button">ไม้บรรทัด</button>
+          <button id="btnStreetView" class="btn" type="button">Street View</button>
+        </div>
+
+        <div class="row-gap" style="margin-bottom:6px;">
+          <select id="pinCategorySelect" class="input" style="flex:1; width:auto;" disabled>
+            <option value="substation">สถานีไฟฟ้า</option>
+            <option value="powerplant">โรงไฟฟ้า</option>
+            <option value="factory">โรงงานอุตสาหกรรม</option>
+            <option value="school">โรงเรียน</option>
+            <option value="hospital">โรงพยาบาล</option>
+            <option value="government">สถานที่ราชการ</option>
+            <option value="airport">สนามบิน</option>
+            <option value="attraction">สถานที่ท่องเที่ยว</option>
+            <option value="other">อื่นๆ</option>
+          </select>
+          <input id="pinLabelInput" class="input" type="text" placeholder="ป้ายกำกับหมุด (ไม่บังคับ)" style="flex:1.2; width:auto;" disabled />
+        </div>
+
+        <div class="row-gap" style="margin-bottom:6px;">
+          <input id="coordInput" class="input" type="text" placeholder="พิกัด lat, lon เช่น 13.5400, 99.8200" style="flex:1; width:auto;" />
+          <button id="btnAddCoord" class="btn" type="button">ปักพิกัด</button>
+        </div>
+
+        <div class="row-gap" style="justify-content:space-between; margin-bottom:4px;">
+          <label class="muted" style="display:flex; align-items:center; gap:4px; cursor:pointer;">
+            <input id="chkShowPinLabels" type="checkbox" checked />
+            <span>แสดงป้ายชื่อหมุด</span>
+          </label>
+          <span id="pinCountBadge" class="cnt-badge">หมุด 0 จุด</span>
+        </div>
+
+        <div id="pinListMini" class="pin-list-mini"></div>
+
+        <div class="row-gap" style="margin-top:6px;">
+          <button id="btnClearPins" class="btn btn-danger" type="button">ล้างหมุดทั้งหมด</button>
+          <button id="btnClearDist" class="btn btn-danger" type="button">ล้างเส้นวัด/ไฮไลท์</button>
+        </div>
+
+        <div id="modeHint" class="mode-hint">
+          โหมดปกติ: คลิกดูข้อมูลหรือลากแผนที่ได้ตามปกติ — กดค้างแล้วลากที่ตัวหมุดหรือจุดวัดเพื่อขยับตำแหน่งได้ทันที
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sub-title">ชั้นข้อมูล (Layers)</div>
+
+        <div class="layer-row">
+          <span style="font-weight:700; color:#1e293b;">ขอบเขตการไฟฟ้า (AOJ)</span>
+          <span id="cntAOJ" class="cnt-badge">6 / 15 / 30 / 55</span>
+        </div>
+        <div class="aoj-sub-list">
+          <div class="layer-row">
+            <label class="layer-left">
+              <input id="chkAOJ_6" type="checkbox" />
+              <span class="aoj-multi-swatch" title="แยกสีตามจังหวัด (6 AREA)">
+                <span style="background:#ef4444;"></span>
+                <span style="background:#3b82f6;"></span>
+                <span style="background:#10b981;"></span>
+              </span>
+              <span>6 AREA</span>
+            </label>
+            <span id="cntAOJ_6" class="cnt-badge">0</span>
+          </div>
+          <div class="layer-row">
+            <label class="layer-left">
+              <input id="chkAOJ_15" type="checkbox" />
+              <span class="aoj-multi-swatch" title="แยกสีตามพื้นที่ (15 AREA)">
+                <span style="background:#2563eb;"></span>
+                <span style="background:#0d9488;"></span>
+                <span style="background:#d97706;"></span>
+              </span>
+              <span>15 AREA</span>
+            </label>
+            <span id="cntAOJ_15" class="cnt-badge">0</span>
+          </div>
+          <div class="layer-row">
+            <label class="layer-left">
+              <input id="chkAOJ_30" type="checkbox" />
+              <span class="aoj-multi-swatch" title="แยกสีตามพื้นที่ (30 AREA)">
+                <span style="background:#059669;"></span>
+                <span style="background:#7c3aed;"></span>
+                <span style="background:#ca8a04;"></span>
+              </span>
+              <span>30 AREA</span>
+            </label>
+            <span id="cntAOJ_30" class="cnt-badge">0</span>
+          </div>
+          <div class="layer-row">
+            <label class="layer-left">
+              <input id="chkAOJ_55" type="checkbox" />
+              <span class="aoj-multi-swatch" title="แยกสีตามพื้นที่ (55 AREA)">
+                <span style="background:#0284c7;"></span>
+                <span style="background:#db2777;"></span>
+                <span style="background:#65a30d;"></span>
+              </span>
+              <span>55 AREA</span>
+            </label>
+            <span id="cntAOJ_55" class="cnt-badge">0</span>
+          </div>
+        </div>
+
+        <div class="layer-row">
+          <label class="layer-left">
+            <input id="chkHV_CON" type="checkbox" />
+            <span>HV_CON (115kV)</span>
+          </label>
+          <span id="cnt_HV_CON" class="cnt-badge">0/0</span>
+        </div>
+
+        <div class="layer-row">
+          <label class="layer-left">
+            <input id="chkCB_115" type="checkbox" />
+            <span>CB_115</span>
+          </label>
+          <span id="cnt_CB_115" class="cnt-badge">0</span>
+        </div>
+
+        <div class="layer-row">
+          <label class="layer-left">
+            <input id="chkSW_115" type="checkbox" />
+            <span>SW_115</span>
+          </label>
+          <span id="cnt_SW_115" class="cnt-badge">0</span>
+        </div>
+
+        <div class="layer-row">
+          <label class="layer-left">
+            <input id="chkSUBSTATION" type="checkbox" />
+            <span>SUB (SUBSTATION)</span>
+          </label>
+          <span id="cnt_SUBSTATION" class="cnt-badge">0</span>
+        </div>
+
+        <hr style="border:none; border-top:1px solid #e2e8f0; margin:6px 0;" />
+
+        <div class="layer-row">
+          <label class="layer-left"><input class="eqChk" data-eq="CB" type="checkbox" /><span>CB (Circuit Breaker)</span></label>
+          <span id="cnt_CB" class="cnt-badge">0</span>
+        </div>
+        <div class="layer-row">
+          <label class="layer-left"><input class="eqChk" data-eq="SW" type="checkbox" /><span>SW (Switch)</span></label>
+          <span id="cnt_SW" class="cnt-badge">0</span>
+        </div>
+        <div class="layer-row">
+          <label class="layer-left"><input class="eqChk" data-eq="DF" type="checkbox" /><span>DF (Dropout Fuse)</span></label>
+          <span id="cnt_DF" class="cnt-badge">0</span>
+        </div>
+        <div class="layer-row">
+          <label class="layer-left"><input class="eqChk" data-eq="RC" type="checkbox" /><span>RC (Recloser)</span></label>
+          <span id="cnt_RC" class="cnt-badge">0</span>
+        </div>
+        <div class="layer-row">
+          <label class="layer-left"><input class="eqChk" data-eq="AVR" type="checkbox" /><span>AVR (Voltage Regulator)</span></label>
+          <span id="cnt_AVR" class="cnt-badge">0</span>
+        </div>
+        <div class="layer-row">
+          <label class="layer-left"><input class="eqChk" data-eq="CAP" type="checkbox" /><span>CAP (Capacitor)</span></label>
+          <span id="cnt_CAP" class="cnt-badge">0</span>
+        </div>
+        <div class="layer-row">
+          <label class="layer-left"><input class="eqChk" data-eq="TR" type="checkbox" /><span>TR (Transformer)</span></label>
+          <span id="cnt_TR" class="cnt-badge">0</span>
+        </div>
+      </div>
+
+      <div id="summaryBar" class="card">
+        <div class="title" style="margin-bottom:4px;">สรุปข้อมูลโครงข่าย</div>
+        <div>กำลังโหลดข้อมูล...</div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const FEEDER_5_REGEX = /^[A-Z]{3}\d{2}$/;
+    const FACILITY_ZOOM_THRESHOLD = 14;
+    const HV_COLOR = '#000000';
+    const HV_DEVICE_COLOR = '#334155';
+    const HV_DEVICE_STROKE = '#1e293b';
+    const SW_115_COLOR = '#334155';
+    const SW_115_STROKE = '#1e293b';
+    const EQ_KEYS = ['CB', 'SW', 'DF', 'RC', 'AVR', 'CAP', 'TR'];
+    const HV_EQ_KEYS = ['CB_115', 'SW_115'];
+    const SWITCH_EQ_KEYS = new Set(['CB', 'SW', 'DF', 'RC', 'CB_115', 'SW_115']);
+    const DF_SUBTYPE_CODE = 2;
+    const EXCLUDED_SW_115_SUBTYPES = new Set([8, 9]);
+
+    const AOJ_LEVELS = ['6', '15', '30', '55'];
+
+    const PROVINCE_AOJ_COLORS = {
+      '70': { stroke: '#ef4444', fill: '#ef4444', tagBg: 'rgba(185, 28, 28, 0.92)' },
+      '75': { stroke: '#3b82f6', fill: '#3b82f6', tagBg: 'rgba(29, 78, 216, 0.92)' },
+      '76': { stroke: '#10b981', fill: '#10b981', tagBg: 'rgba(4, 120, 87, 0.92)' },
+      '77': { stroke: '#f59e0b', fill: '#f59e0b', tagBg: 'rgba(180, 83, 9, 0.92)' },
+      '86': { stroke: '#8b5cf6', fill: '#8b5cf6', tagBg: 'rgba(109, 40, 217, 0.92)' },
+      '85': { stroke: '#06b6d4', fill: '#06b6d4', tagBg: 'rgba(14, 116, 144, 0.92)' }
+    };
+
+    const AREA_FLAT_PALETTE = [
+      '#2563eb', '#0d9488', '#d97706', '#7c3aed', '#db2777', '#4f46e5',
+      '#059669', '#ea580c', '#0284c7', '#65a30d', '#9333ea', '#0891b2',
+      '#ca8a04', '#4338ca', '#16a34a', '#c026d3', '#0369a1', '#b45309'
+    ];
+
+    const AOJ_LEVEL_STYLES = {
+      '6': {
+        fillOpacity: 0.14,
+        hoverFillOpacity: 0.28,
+        dashArray: null,
+        tagClass: 'aoj-tag-6',
+        label: '6 AREA',
+        tagOffset: [0, -14]
+      },
+      '15': {
+        fillOpacity: 0.06,
+        hoverFillOpacity: 0.22,
+        dashArray: null,
+        tagClass: 'aoj-tag-15',
+        label: '15 AREA',
+        tagOffset: [0, 0]
+      },
+      '30': {
+        fillOpacity: 0.06,
+        hoverFillOpacity: 0.22,
+        dashArray: '6, 4',
+        tagClass: 'aoj-tag-30',
+        label: '30 AREA',
+        tagOffset: [0, 12]
+      },
+      '55': {
+        fillOpacity: 0.06,
+        hoverFillOpacity: 0.22,
+        dashArray: '2, 3',
+        tagClass: 'aoj-tag-55',
+        label: '55 AREA',
+        tagOffset: [0, 22]
+      }
+    };
+
+    const CUSTOM_AOJ_COLORS = {
+      // กำหนดสีแยกชัดเจนครบทั้ง 15 AREA (ไม่ให้เขตที่อยู่ติดกันใช้โทนสีซ้ำกัน)
+      '1001': '#10b981', // กฟจ.เพชรบุรี* -> เขียวมรกต
+      '1002': '#059669', // กฟจ.ราชบุรี* -> เขียวเข้ม
+      '1003': '#f59e0b', // กฟจ.สมุทรสงคราม* -> เหลืองอำพัน
+      '1004': '#06b6d4', // กฟจ.ประจวบคีรีขันธ์* -> ฟ้าไซแอน
+      '1005': '#2563eb', // กฟจ.ชุมพร* -> น้ำเงินเข้ม
+      '1006': '#db2777', // กฟจ.ระนอง* -> ชมพูบานเย็น
+      '1007': '#8b5cf6', // กฟส.หัวหิน* -> ม่วงสด
+      '1008': '#eab308', // กฟส.ปราณบุรี* -> เหลืองสด
+      '1009': '#ea580c', // กฟส.โพธาราม* -> ส้มเข้ม
+      '1010': '#ef4444', // กฟส.ชะอำ* -> แดงสด
+      '1011': '#f97316', // กฟส.บางสะพาน* -> ส้มสด
+      '1012': '#7c3aed', // กฟส.จอมบึง* -> ม่วงเข้ม
+      '1013': '#14b8a6', // กฟส.หลังสวน* -> เขียวอมฟ้า (Teal)
+      '1014': '#a855f7', // กฟส.ท่าแซะ* -> ม่วงลาเวนเดอร์สด
+      '1015': '#0284c7'  // กฟส.บ้านโป่ง* -> ฟ้าสด
+    };
+
+    function getAojStyleForArea(areaObj, levelKey, index = 0) {
+      const baseCfg = AOJ_LEVEL_STYLES[levelKey] || AOJ_LEVEL_STYLES['55'];
+      if (levelKey === '6') {
+        const provCfg = PROVINCE_AOJ_COLORS[String(areaObj.code || '').trim()];
+        if (provCfg) {
+          return {
+            color: provCfg.stroke,
+            fillColor: provCfg.fill,
+            fillOpacity: baseCfg.fillOpacity,
+            hoverFillOpacity: baseCfg.hoverFillOpacity,
+            dashArray: baseCfg.dashArray,
+            tagBg: provCfg.tagBg
+          };
+        }
+      }
+      const rawCode = String(areaObj.code || '').trim();
+      if (levelKey === '15' && CUSTOM_AOJ_COLORS[rawCode]) {
+        const customCol = CUSTOM_AOJ_COLORS[rawCode];
+        return {
+          color: customCol,
+          fillColor: customCol,
+          fillOpacity: baseCfg.fillOpacity,
+          hoverFillOpacity: baseCfg.hoverFillOpacity,
+          dashArray: baseCfg.dashArray,
+          tagBg: null
+        };
+      }
+      const keyStr = String(areaObj.code || areaObj.key || areaObj.name || index);
+      let hash = index;
+      for (let i = 0; i < keyStr.length; i++) {
+        hash = ((hash << 5) - hash + keyStr.charCodeAt(i)) | 0;
+      }
+      const col = AREA_FLAT_PALETTE[Math.abs(hash) % AREA_FLAT_PALETTE.length];
+      return {
+        color: col,
+        fillColor: col,
+        fillOpacity: baseCfg.fillOpacity,
+        hoverFillOpacity: baseCfg.hoverFillOpacity,
+        dashArray: baseCfg.dashArray,
+        tagBg: null
+      };
+    }
+
+    const SW_SUBTYPE_NAMES = {
+      1: 'Switch (Subtype 1)',
+      2: 'Dropout Fuse (DF)',
+      3: 'Switch (Subtype 3)',
+      4: 'Switch (Subtype 4)',
+      5: 'Switch (Subtype 5)',
+      6: 'Switch (Subtype 6)',
+      7: 'Switch (Subtype 7)'
+    };
+
+    const FEEDER_SUFFIX_COLORS = {
+      '01': '#ff0000',
+      '02': '#f2cf5b',
+      '03': '#1146c7',
+      '04': '#00ff00',
+      '05': '#00ffff',
+      '06': '#ff8c00',
+      '07': '#2e8b3c',
+      '08': '#6b5300',
+      '09': '#b3b3b3',
+      '10': '#ff00ff',
+      '11': '#ebd4dc',
+      '12': '#877ec4'
+    };
+
+    const FEEDER_FALLBACK_COLORS = [
+      '#ff0000', '#f2cf5b', '#1146c7', '#00ff00', '#00ffff', '#ff8c00',
+      '#2e8b3c', '#6b5300', '#b3b3b3', '#ff00ff', '#ebd4dc', '#877ec4'
+    ];
+
+    const IMPORTANT_PLACE_KEYWORDS = [
+      'วัด', 'โรงเรียน', 'โรงพยาบาล', 'เทศบาล', 'อบต.', 'อบจ.', 'ตลาด', 'สถานี', 'มหาวิทยาลัย',
+      'วิทยาลัย', 'บริษัท', 'ห้าง', 'นิคม', 'โรงงาน', 'ศาลากลาง', 'ที่ว่าการ', 'ตำรวจ', 'การไฟฟ้า',
+      'ม.', 'หมู่', 'ตำบล', 'อำเภอ', 'คลอง', 'ถนน', 'ทางหลวง', 'ปั๊ม', 'AIS', 'TOT', 'ทรู'
+    ];
+
+    const PIN_CATEGORIES = {
+      substation: { name: 'สถานีไฟฟ้า', badge: '⚡', bg: '#dc2626', fg: '#ffffff' },
+      powerplant: { name: 'โรงไฟฟ้า', badge: '🏭', bg: '#7c3aed', fg: '#ffffff' },
+      factory: { name: 'โรงงานอุตสาหกรรม', badge: '🏗️', bg: '#d97706', fg: '#ffffff' },
+      school: { name: 'โรงเรียน', badge: '🏫', bg: '#2563eb', fg: '#ffffff' },
+      hospital: { name: 'โรงพยาบาล', badge: '🏥', bg: '#e11d48', fg: '#ffffff' },
+      government: { name: 'สถานที่ราชการ', badge: '🏛️', bg: '#0f766e', fg: '#ffffff' },
+      airport: { name: 'สนามบิน', badge: '✈️', bg: '#0284c7', fg: '#ffffff' },
+      attraction: { name: 'สถานที่ท่องเที่ยว', badge: '📸', bg: '#059669', fg: '#ffffff' },
+      other: { name: 'อื่นๆ', badge: '📍', bg: '#475569', fg: '#ffffff' }
+    };
+
+    const GEOJSON_CANDIDATES = [
+      'AOJ', 'MV_CON', 'MV_CONDUCTOR', 'MT_MV', 'HV_CON',
+      'CB', 'SW', 'DF', 'RC', 'AVR', 'CAP', 'TR',
+      'CB_115', 'SW_115', 'SUBSTATION'
+    ];
+
+    const PEA_CODE_55_TABLE = [
+      // 1001 - จ.เพชรบุรี
+      { c55: '1001101', j55: 'J01101', n55: 'กฟจ.เพชรบุรี', c30: '10011', j30: 'J011', n30: 'กฟจ.เพชรบุรี* (ไม่รวมสังกัด)', c15: '1001', j15: 'J01', n15: 'กฟจ.เพชรบุรี*', c6: '76', n6: 'จ.เพชรบุรี' },
+      { c55: '1001201', j55: 'J01201', n55: 'กฟส.บ้านแหลม', c30: '10012', j30: 'J012', n30: 'กฟส.บ้านแหลม', c15: '1001', j15: 'J01', n15: 'กฟจ.เพชรบุรี*', c6: '76', n6: 'จ.เพชรบุรี' },
+      { c55: '1001203', j55: 'J01203', n55: 'กฟส.บางตะบูน', c30: '10012', j30: 'J012', n30: 'กฟส.บ้านแหลม', c15: '1001', j15: 'J01', n15: 'กฟจ.เพชรบุรี*', c6: '76', n6: 'จ.เพชรบุรี' },
+      { c55: '1001301', j55: 'J01301', n55: 'กฟส.ท่ายาง', c30: '10013', j30: 'J013', n30: 'กฟส.ท่ายาง', c15: '1001', j15: 'J01', n15: 'กฟจ.เพชรบุรี*', c6: '76', n6: 'จ.เพชรบุรี' },
+      { c55: '1001302', j55: 'J01302', n55: 'กฟส.แก่งกระจาน', c30: '10013', j30: 'J013', n30: 'กฟส.ท่ายาง', c15: '1001', j15: 'J01', n15: 'กฟจ.เพชรบุรี*', c6: '76', n6: 'จ.เพชรบุรี' },
+      { c55: '1001303', j55: 'J01303', n55: 'กฟส.ท่าไม้รวก', c30: '10013', j30: 'J013', n30: 'กฟส.ท่ายาง', c15: '1001', j15: 'J01', n15: 'กฟจ.เพชรบุรี*', c6: '76', n6: 'จ.เพชรบุรี' },
+      { c55: '1001501', j55: 'J01501', n55: 'กฟส.บ้านลาด', c30: '10015', j30: 'J015', n30: 'กฟส.บ้านลาด', c15: '1001', j15: 'J01', n15: 'กฟจ.เพชรบุรี*', c6: '76', n6: 'จ.เพชรบุรี' },
+      { c55: '1001601', j55: 'J01601', n55: 'กฟส.เขาย้อย', c30: '10016', j30: 'J016', n30: 'กฟส.เขาย้อย', c15: '1001', j15: 'J01', n15: 'กฟจ.เพชรบุรี*', c6: '76', n6: 'จ.เพชรบุรี' },
+      { c55: '1001602', j55: 'J01602', n55: 'กฟส.หนองหญ้าปล้อง', c30: '10016', j30: 'J016', n30: 'กฟส.เขาย้อย', c15: '1001', j15: 'J01', n15: 'กฟจ.เพชรบุรี*', c6: '76', n6: 'จ.เพชรบุรี' },
+
+      // 1002 - จ.ราชบุรี
+      { c55: '1002101', j55: 'J02101', n55: 'กฟจ.ราชบุรี', c30: '10021', j30: 'J021', n30: 'กฟจ.ราชบุรี* (ไม่รวมสังกัด)', c15: '1002', j15: 'J02', n15: 'กฟจ.ราชบุรี*', c6: '70', n6: 'จ.ราชบุรี' },
+      { c55: '1002301', j55: 'J02301', n55: 'กฟส.ปากท่อ', c30: '10023', j30: 'J023', n30: 'กฟส.ปากท่อ', c15: '1002', j15: 'J02', n15: 'กฟจ.ราชบุรี*', c6: '70', n6: 'จ.ราชบุรี' },
+      { c55: '1002302', j55: 'J02302', n55: 'กฟส.วัดเพลง', c30: '10023', j30: 'J023', n30: 'กฟส.ปากท่อ', c15: '1002', j15: 'J02', n15: 'กฟจ.ราชบุรี*', c6: '70', n6: 'จ.ราชบุรี' },
+
+      // 1003 - จ.สมุทรสงคราม
+      { c55: '1003101', j55: 'J03101', n55: 'กฟจ.สมุทรสงคราม', c30: '10031', j30: 'J031', n30: 'กฟจ.สมุทรสงคราม* (ไม่รวมสังกัด)', c15: '1003', j15: 'J03', n15: 'กฟจ.สมุทรสงคราม*', c6: '75', n6: 'จ.สมุทรสงคราม' },
+      { c55: '1003201', j55: 'J03201', n55: 'กฟส.อัมพวา', c30: '10032', j30: 'J032', n30: 'กฟส.อัมพวา', c15: '1003', j15: 'J03', n15: 'กฟจ.สมุทรสงคราม*', c6: '75', n6: 'จ.สมุทรสงคราม' },
+      { c55: '1003301', j55: 'J03301', n55: 'กฟส.บางคนที', c30: '10033', j30: 'J033', n30: 'กฟส.บางคนที', c15: '1003', j15: 'J03', n15: 'กฟจ.สมุทรสงคราม*', c6: '75', n6: 'จ.สมุทรสงคราม' },
+
+      // 1004 - จ.ประจวบคีรีขันธ์
+      { c55: '1004101', j55: 'J04101', n55: 'กฟจ.ประจวบคีรีขันธ์', c30: '10041', j30: 'J041', n30: 'กฟจ.ประจวบคีรีขันธ์* (ไม่รวมสังกัด)', c15: '1004', j15: 'J04', n15: 'กฟจ.ประจวบคีรีขันธ์*', c6: '77', n6: 'จ.ประจวบคีรีขันธ์' },
+      { c55: '1004104', j55: 'J04104', n55: 'กฟส.นิคมสร้างตนเองอ่าวน้อย', c30: '10041', j30: 'J041', n30: 'กฟจ.ประจวบคีรีขันธ์* (ไม่รวมสังกัด)', c15: '1004', j15: 'J04', n15: 'กฟจ.ประจวบคีรีขันธ์*', c6: '77', n6: 'จ.ประจวบคีรีขันธ์' },
+      { c55: '1004301', j55: 'J04301', n55: 'กฟส.ทับสะแก', c30: '10043', j30: 'J043', n30: 'กฟส.ทับสะแก', c15: '1004', j15: 'J04', n15: 'กฟจ.ประจวบคีรีขันธ์*', c6: '77', n6: 'จ.ประจวบคีรีขันธ์' },
+      { c55: '1004401', j55: 'J04401', n55: 'กฟส.กุยบุรี', c30: '10044', j30: 'J044', n30: 'กฟส.กุยบุรี', c15: '1004', j15: 'J04', n15: 'กฟจ.ประจวบคีรีขันธ์*', c6: '77', n6: 'จ.ประจวบคีรีขันธ์' },
+
+      // 1005 - จ.ชุมพร (กฟจ.ชุมพร)
+      { c55: '1005101', j55: 'J05101', n55: 'กฟจ.ชุมพร', c30: '10051', j30: 'J051', n30: 'กฟจ.ชุมพร* (ไม่รวมสังกัด)', c15: '1005', j15: 'J05', n15: 'กฟจ.ชุมพร*', c6: '86', n6: 'จ.ชุมพร' },
+      { c55: '1005401', j55: 'J05401', n55: 'กฟส.ปากน้ำชุมพร', c30: '10054', j30: 'J054', n30: 'กฟส.ปากน้ำชุมพร', c15: '1005', j15: 'J05', n15: 'กฟจ.ชุมพร*', c6: '86', n6: 'จ.ชุมพร' },
+
+      // 1006 - จ.ระนอง
+      { c55: '1006101', j55: 'J06101', n55: 'กฟจ.ระนอง', c30: '10061', j30: 'J061', n30: 'กฟจ.ระนอง* (ไม่รวมสังกัด)', c15: '1006', j15: 'J06', n15: 'กฟจ.ระนอง*', c6: '85', n6: 'จ.ระนอง' },
+      { c55: '1006103', j55: 'J06103', n55: 'กฟส.กะเปอร์', c30: '10061', j30: 'J061', n30: 'กฟจ.ระนอง* (ไม่รวมสังกัด)', c15: '1006', j15: 'J06', n15: 'กฟจ.ระนอง*', c6: '85', n6: 'จ.ระนอง' },
+      { c55: '1006104', j55: 'J06104', n55: 'กฟส.ละอุ่น', c30: '10061', j30: 'J061', n30: 'กฟจ.ระนอง* (ไม่รวมสังกัด)', c15: '1006', j15: 'J06', n15: 'กฟจ.ระนอง*', c6: '85', n6: 'จ.ระนอง' },
+      { c55: '1006105', j55: 'J06105', n55: 'กฟส.สุขสำราญ', c30: '10061', j30: 'J061', n30: 'กฟจ.ระนอง* (ไม่รวมสังกัด)', c15: '1006', j15: 'J06', n15: 'กฟจ.ระนอง*', c6: '85', n6: 'จ.ระนอง' },
+      { c55: '1006106', j55: 'J06106', n55: 'กฟส.กระบุรี', c30: '10061', j30: 'J061', n30: 'กฟจ.ระนอง* (ไม่รวมสังกัด)', c15: '1006', j15: 'J06', n15: 'กฟจ.ระนอง*', c6: '85', n6: 'จ.ระนอง' },
+
+      // 1007 - จ.ประจวบคีรีขันธ์ (กฟส.หัวหิน)
+      { c55: '1007101', j55: 'J07101', n55: 'กฟส.หัวหิน', c30: '10071', j30: 'J071', n30: 'กฟส.หัวหิน* (ไม่รวมสังกัด)', c15: '1007', j15: 'J07', n15: 'กฟส.หัวหิน*', c6: '77', n6: 'จ.ประจวบคีรีขันธ์' },
+      { c55: '1007102', j55: 'J07102', n55: 'กฟส.หนองพลับ', c30: '10071', j30: 'J071', n30: 'กฟส.หัวหิน* (ไม่รวมสังกัด)', c15: '1007', j15: 'J07', n15: 'กฟส.หัวหิน*', c6: '77', n6: 'จ.ประจวบคีรีขันธ์' },
+
+      // 1008 - จ.ประจวบคีรีขันธ์ (กฟส.ปราณบุรี)
+      { c55: '1008101', j55: 'J08101', n55: 'กฟส.ปราณบุรี', c30: '10081', j30: 'J081', n30: 'กฟส.ปราณบุรี* (ไม่รวมสังกัด)', c15: '1008', j15: 'J08', n15: 'กฟส.ปราณบุรี*', c6: '77', n6: 'จ.ประจวบคีรีขันธ์' },
+      { c55: '1008102', j55: 'J08102', n55: 'กฟส.สามร้อยยอด', c30: '10081', j30: 'J081', n30: 'กฟส.ปราณบุรี* (ไม่รวมสังกัด)', c15: '1008', j15: 'J08', n15: 'กฟส.ปราณบุรี*', c6: '77', n6: 'จ.ประจวบคีรีขันธ์' },
+      { c55: '1008103', j55: 'J08103', n55: 'กฟส.ปากน้ำปราณ', c30: '10081', j30: 'J081', n30: 'กฟส.ปราณบุรี* (ไม่รวมสังกัด)', c15: '1008', j15: 'J08', n15: 'กฟส.ปราณบุรี*', c6: '77', n6: 'จ.ประจวบคีรีขันธ์' },
+
+      // 1009 - จ.ราชบุรี (กฟส.โพธาราม)
+      { c55: '1009101', j55: 'J09101', n55: 'กฟส.โพธาราม', c30: '10091', j30: 'J091', n30: 'กฟส.โพธาราม* (ไม่รวมสังกัด)', c15: '1009', j15: 'J09', n15: 'กฟส.โพธาราม*', c6: '70', n6: 'จ.ราชบุรี' },
+      { c55: '1009106', j55: 'J09106', n55: 'กฟส.นางแก้ว', c30: '10091', j30: 'J091', n30: 'กฟส.โพธาราม* (ไม่รวมสังกัด)', c15: '1009', j15: 'J09', n15: 'กฟส.โพธาราม*', c6: '70', n6: 'จ.ราชบุรี' },
+      { c55: '1009201', j55: 'J09201', n55: 'กฟส.ดำเนินสะดวก', c30: '10092', j30: 'J092', n30: 'กฟส.ดำเนินสะดวก', c15: '1009', j15: 'J09', n15: 'กฟส.โพธาราม*', c6: '70', n6: 'จ.ราชบุรี' },
+      { c55: '1009301', j55: 'J09301', n55: 'กฟส.ดอนไผ่', c30: '10093', j30: 'J093', n30: 'กฟส.ดอนไผ่', c15: '1009', j15: 'J09', n15: 'กฟส.โพธาราม*', c6: '70', n6: 'จ.ราชบุรี' },
+      { c55: '1009401', j55: 'J09401', n55: 'กฟส.บางแพ', c30: '10094', j30: 'J094', n30: 'กฟส.บางแพ', c15: '1009', j15: 'J09', n15: 'กฟส.โพธาราม*', c6: '70', n6: 'จ.ราชบุรี' },
+
+      // 1010 - จ.เพชรบุรี (กฟส.ชะอำ)
+      { c55: '1010101', j55: 'J10101', n55: 'กฟส.ชะอำ', c30: '10101', j30: 'J101', n30: 'กฟส.ชะอำ* (ไม่รวมสังกัด)', c15: '1010', j15: 'J10', n15: 'กฟส.ชะอำ*', c6: '76', n6: 'จ.เพชรบุรี' },
+
+      // 1011 - จ.ประจวบคีรีขันธ์ (กฟส.บางสะพาน)
+      { c55: '1011101', j55: 'J11101', n55: 'กฟส.บางสะพาน', c30: '10111', j30: 'J111', n30: 'กฟส.บางสะพาน* (ไม่รวมสังกัด)', c15: '1011', j15: 'J11', n15: 'กฟส.บางสะพาน*', c6: '77', n6: 'จ.ประจวบคีรีขันธ์' },
+      { c55: '1011102', j55: 'J11102', n55: 'กฟส.บางสะพานน้อย', c30: '10111', j30: 'J111', n30: 'กฟส.บางสะพาน* (ไม่รวมสังกัด)', c15: '1011', j15: 'J11', n15: 'กฟส.บางสะพาน*', c6: '77', n6: 'จ.ประจวบคีรีขันธ์' },
+
+      // 1012 - จ.ราชบุรี (กฟส.จอมบึง)
+      { c55: '1012101', j55: 'J12101', n55: 'กฟส.จอมบึง', c30: '10121', j30: 'J121', n30: 'กฟส.จอมบึง* (ไม่รวมสังกัด)', c15: '1012', j15: 'J12', n15: 'กฟส.จอมบึง*', c6: '70', n6: 'จ.ราชบุรี' },
+      { c55: '1012104', j55: 'J12104', n55: 'กฟส.ด่านทับตะโก', c30: '10121', j30: 'J121', n30: 'กฟส.จอมบึง* (ไม่รวมสังกัด)', c15: '1012', j15: 'J12', n15: 'กฟส.จอมบึง*', c6: '70', n6: 'จ.ราชบุรี' },
+      { c55: '1012105', j55: 'J12105', n55: 'กฟส.บ้านคา', c30: '10121', j30: 'J121', n30: 'กฟส.จอมบึง* (ไม่รวมสังกัด)', c15: '1012', j15: 'J12', n15: 'กฟส.จอมบึง*', c6: '70', n6: 'จ.ราชบุรี' },
+      { c55: '1012201', j55: 'J12201', n55: 'กฟส.สวนผึ้ง', c30: '10122', j30: 'J122', n30: 'กฟส.สวนผึ้ง', c15: '1012', j15: 'J12', n15: 'กฟส.จอมบึง*', c6: '70', n6: 'จ.ราชบุรี' },
+
+      // 1013 - จ.ชุมพร (กฟส.หลังสวน)
+      { c55: '1013101', j55: 'J13101', n55: 'กฟส.หลังสวน', c30: '10131', j30: 'J131', n30: 'กฟส.หลังสวน* (ไม่รวมสังกัด)', c15: '1013', j15: 'J13', n15: 'กฟส.หลังสวน*', c6: '86', n6: 'จ.ชุมพร' },
+      { c55: '1013102', j55: 'J13102', n55: 'กฟส.ปากน้ำหลังสวน', c30: '10131', j30: 'J131', n30: 'กฟส.หลังสวน* (ไม่รวมสังกัด)', c15: '1013', j15: 'J13', n15: 'กฟส.หลังสวน*', c6: '86', n6: 'จ.ชุมพร' },
+      { c55: '1013103', j55: 'J13103', n55: 'กฟส.ละแม', c30: '10131', j30: 'J131', n30: 'กฟส.หลังสวน* (ไม่รวมสังกัด)', c15: '1013', j15: 'J13', n15: 'กฟส.หลังสวน*', c6: '86', n6: 'จ.ชุมพร' },
+      { c55: '1013104', j55: 'J13104', n55: 'กฟส.ทุ่งตะโก', c30: '10131', j30: 'J131', n30: 'กฟส.หลังสวน* (ไม่รวมสังกัด)', c15: '1013', j15: 'J13', n15: 'กฟส.หลังสวน*', c6: '86', n6: 'จ.ชุมพร' },
+      { c55: '1013105', j55: 'J13105', n55: 'กฟส.พะโต๊ะ', c30: '10131', j30: 'J131', n30: 'กฟส.หลังสวน* (ไม่รวมสังกัด)', c15: '1013', j15: 'J13', n15: 'กฟส.หลังสวน*', c6: '86', n6: 'จ.ชุมพร' },
+      { c55: '1013201', j55: 'J13201', n55: 'กฟส.สวี', c30: '10132', j30: 'J132', n30: 'กฟส.สวี', c15: '1013', j15: 'J13', n15: 'กฟส.หลังสวน*', c6: '86', n6: 'จ.ชุมพร' },
+
+      // 1014 - จ.ชุมพร (กฟส.ท่าแซะ)
+      { c55: '1014101', j55: 'J14101', n55: 'กฟส.ท่าแซะ', c30: '10141', j30: 'J141', n30: 'กฟส.ท่าแซะ* (ไม่รวมสังกัด)', c15: '1014', j15: 'J14', n15: 'กฟส.ท่าแซะ*', c6: '86', n6: 'จ.ชุมพร' },
+      { c55: '1014102', j55: 'J14102', n55: 'กฟส.ปะทิว', c30: '10141', j30: 'J141', n30: 'กฟส.ท่าแซะ* (ไม่รวมสังกัด)', c15: '1014', j15: 'J14', n15: 'กฟส.ท่าแซะ*', c6: '86', n6: 'จ.ชุมพร' },
+      { c55: '1014103', j55: 'J14103', n55: 'กฟส.ดอนยาง', c30: '10141', j30: 'J141', n30: 'กฟส.ท่าแซะ* (ไม่รวมสังกัด)', c15: '1014', j15: 'J14', n15: 'กฟส.ท่าแซะ*', c6: '86', n6: 'จ.ชุมพร' },
+
+      // 1015 - จ.ราชบุรี (กฟส.บ้านโป่ง)
+      { c55: '1015101', j55: 'J15101', n55: 'กฟส.บ้านโป่ง', c30: '10151', j30: 'J151', n30: 'กฟส.บ้านโป่ง* (ไม่รวมสังกัด)', c15: '1015', j15: 'J15', n15: 'กฟส.บ้านโป่ง*', c6: '70', n6: 'จ.ราชบุรี' },
+      { c55: '1015102', j55: 'J15102', n55: 'กฟส.หนองปลาหมอ', c30: '10151', j30: 'J151', n30: 'กฟส.บ้านโป่ง* (ไม่รวมสังกัด)', c15: '1015', j15: 'J15', n15: 'กฟส.บ้านโป่ง*', c6: '70', n6: 'จ.ราชบุรี' },
+      { c55: '1015103', j55: 'J15103', n55: 'กฟส.กรับใหญ่', c30: '10151', j30: 'J151', n30: 'กฟส.บ้านโป่ง* (ไม่รวมสังกัด)', c15: '1015', j15: 'J15', n15: 'กฟส.บ้านโป่ง*', c6: '70', n6: 'จ.ราชบุรี' }
+    ];
+
+    const CODE15_TO_PROVINCE = {
+      '1001': { c6: '76', n6: 'จ.เพชรบุรี' },
+      '1002': { c6: '70', n6: 'จ.ราชบุรี' },
+      '1003': { c6: '75', n6: 'จ.สมุทรสงคราม' },
+      '1004': { c6: '77', n6: 'จ.ประจวบคีรีขันธ์' },
+      '1005': { c6: '86', n6: 'จ.ชุมพร' },
+      '1006': { c6: '85', n6: 'จ.ระนอง' },
+      '1007': { c6: '77', n6: 'จ.ประจวบคีรีขันธ์' },
+      '1008': { c6: '77', n6: 'จ.ประจวบคีรีขันธ์' },
+      '1009': { c6: '70', n6: 'จ.ราชบุรี' },
+      '1010': { c6: '76', n6: 'จ.เพชรบุรี' },
+      '1011': { c6: '77', n6: 'จ.ประจวบคีรีขันธ์' },
+      '1012': { c6: '70', n6: 'จ.ราชบุรี' },
+      '1013': { c6: '86', n6: 'จ.ชุมพร' },
+      '1014': { c6: '86', n6: 'จ.ชุมพร' },
+      '1015': { c6: '70', n6: 'จ.ราชบุรี' }
+    };
+
+    const CODE15_TO_NAME15 = {
+      '1001': 'กฟจ.เพชรบุรี*',
+      '1002': 'กฟจ.ราชบุรี*',
+      '1003': 'กฟจ.สมุทรสงคราม*',
+      '1004': 'กฟจ.ประจวบคีรีขันธ์*',
+      '1005': 'กฟจ.ชุมพร*',
+      '1006': 'กฟจ.ระนอง*',
+      '1007': 'กฟส.หัวหิน*',
+      '1008': 'กฟส.ปราณบุรี*',
+      '1009': 'กฟส.โพธาราม*',
+      '1010': 'กฟส.ชะอำ*',
+      '1011': 'กฟส.บางสะพาน*',
+      '1012': 'กฟส.จอมบึง*',
+      '1013': 'กฟส.หลังสวน*',
+      '1014': 'กฟส.ท่าแซะ*',
+      '1015': 'กฟส.บ้านโป่ง*'
+    };
+
+    function normalizePeaAreaText(s) {
+      return String(s || '')
+        .replace(/ไม่รวมสังกัด/g, '')
+        .replace(/\*/g, '')
+        .replace(/^กฟ[จสอต]\.?/g, '')
+        .replace(/^การไฟฟ้า(ส่วนภูมิภาค)?(จังหวัด|สาขา|อำเภอ|ตำบล)?/g, '')
+        .replace(/\s+/g, '')
+        .trim();
+    }
+
+    const PEA_BY_CODE55 = new Map();
+    const PEA_BY_JCODE55 = new Map();
+    const PEA_BY_NAME_KEY = new Map();
+
+    PEA_CODE_55_TABLE.forEach(row => {
+      PEA_BY_CODE55.set(row.c55, row);
+      PEA_BY_JCODE55.set(row.j55.toUpperCase(), row);
+      PEA_BY_NAME_KEY.set(row.n55.replace(/\s+/g, ''), row);
+      const shortKey = normalizePeaAreaText(row.n55);
+      if (shortKey && !PEA_BY_NAME_KEY.has(shortKey)) {
+        PEA_BY_NAME_KEY.set(shortKey, row);
+      }
+    });
+
+    function repairMojibakeText(val) {
+      if (val === undefined || val === null) return '';
+      const str = String(val).trim();
+      if (!str) return '';
+      try {
+        if (/[À-ÿ]/.test(str) && !/[฀-๿]/.test(str)) {
+          const decoded = decodeURIComponent(escape(str));
+          if (/[฀-๿]/.test(decoded)) return decoded;
+        }
+      } catch (_) {}
+      return str;
+    }
+
+    function isGarbledText(str) {
+      if (!str) return true;
+      if (str.indexOf('\uFFFD') !== -1) return true;
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        if ((code <= 8) || (code >= 11 && code <= 12) || (code >= 14 && code <= 31)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function resolveAojHierarchy(props = {}, rawName = '') {
+      const colName55 = repairMojibakeText(props.NAME_55 ?? props.name_55 ?? '').trim();
+      const colName30 = repairMojibakeText(props.NAME_30 ?? props.name_30 ?? '').trim();
+      const colName15 = repairMojibakeText(props.NAME_15 ?? props.name_15 ?? '').trim();
+      const colProv = repairMojibakeText(
+        props.PROV_NAME ?? props.PROVINCE ?? props.CHANGWAT ?? props.NAME_6 ?? props.PROV ?? ''
+      ).trim();
+
+      const fallbackName = repairMojibakeText(
+        rawName || props.GIS_NAME_55 || props.AOJ_NAME || props.NAME || ''
+      ).trim();
+
+      const rawCode = String(
+        props['10_CODE_55'] || props.CODE_55 || props.PEACODE || props.AOJ_CODE || props.CODE || ''
+      ).trim().toUpperCase();
+
+      const rawJCode = String(
+        props.J_CODE_55 || props.J_CODE || props.JCODE || ''
+      ).trim().toUpperCase();
+
+      let matched = null;
+      if (/^\d{7}$/.test(rawCode) && PEA_BY_CODE55.has(rawCode)) {
+        matched = PEA_BY_CODE55.get(rawCode);
+      } else if (/^J\d{5}$/.test(rawCode) && PEA_BY_JCODE55.has(rawCode)) {
+        matched = PEA_BY_JCODE55.get(rawCode);
+      } else if (/^J\d{5}$/.test(rawJCode) && PEA_BY_JCODE55.has(rawJCode)) {
+        matched = PEA_BY_JCODE55.get(rawJCode);
+      }
+
+      const lookupName = colName55 || fallbackName;
+      if (!matched && lookupName) {
+        const exactKey = lookupName.replace(/\s+/g, '');
+        if (PEA_BY_NAME_KEY.has(exactKey)) {
+          matched = PEA_BY_NAME_KEY.get(exactKey);
+        } else {
+          const shortKey = normalizePeaAreaText(lookupName);
+          if (shortKey && PEA_BY_NAME_KEY.has(shortKey)) {
+            matched = PEA_BY_NAME_KEY.get(shortKey);
+          }
+        }
+      }
+
+      const explicitC30 = String(props['10_CODE_30'] || props.CODE_30 || '').trim();
+      const explicitC15 = String(props['10_CODE_15'] || props.CODE_15 || '').trim();
+
+      const c55 = (matched && matched.c55) || (/^\d{7}$/.test(rawCode) ? rawCode : (rawJCode || rawCode || colName55 || fallbackName));
+      const j55 = (matched && matched.j55) || (/^J\d{5}$/.test(rawJCode) ? rawJCode : (/^J\d{5}$/.test(rawCode) ? rawCode : ''));
+      const n55 = (matched && matched.n55) || colName55 || fallbackName || c55;
+
+      let c30 = (matched && matched.c30) || explicitC30 || (/^\d{5,}$/.test(c55) ? c55.slice(0, 5) : (/^J\d{4,}$/.test(j55) ? j55.slice(0, 4) : ''));
+      if (!c30 && /^J\d{4,}$/.test(j55)) {
+        c30 = '10' + j55.slice(1, 4);
+      }
+      const j30 = (matched && matched.j30) || (/^J\d{4,}$/.test(j55) ? j55.slice(0, 4) : (/^\d{5}$/.test(c30) ? 'J' + c30.slice(2) : ''));
+      const n30 = (matched && matched.n30) || colName30 || n55;
+
+      let c15 = (matched && matched.c15) || explicitC15 || (/^\d{4,}$/.test(c55) ? c55.slice(0, 4) : (/^\d{4,}$/.test(c30) ? c30.slice(0, 4) : ''));
+      if (!c15 && /^J\d{3,}$/.test(j55)) {
+        c15 = '10' + j55.slice(1, 3);
+      }
+      const j15 = (matched && matched.j15) || (/^J\d{3,}$/.test(j55) ? j55.slice(0, 3) : (/^\d{4}$/.test(c15) ? 'J' + c15.slice(2) : ''));
+      const n15 = (matched && matched.n15) || CODE15_TO_NAME15[c15] || colName15 || n30;
+
+      const provInfo = CODE15_TO_PROVINCE[c15] || null;
+      const c6 = (matched && matched.c6) || (provInfo && provInfo.c6) || colProv || c15;
+      let n6 = (matched && matched.n6) || (provInfo && provInfo.n6) || colProv || '';
+      if (n6 && !n6.startsWith('จ.')) {
+        n6 = 'จ.' + n6.replace(/^จังหวัด/, '').trim();
+      }
+      if (!n6) n6 = n15;
+
+      return { c55, j55, n55, c30, j30, n30, c15, j15, n15, c6, n6 };
+    }
+
+    function computeInteriorLabelLatLng(fc, fallbackBBox) {
+      if (typeof turf !== 'undefined' && fc && Array.isArray(fc.features) && fc.features.length > 0) {
+        let bestFeat = null;
+        let maxArea = -1;
+        fc.features.forEach(f => {
+          if (!f || !f.geometry) return;
+          try {
+            const a = turf.area(f);
+            if (a > maxArea) {
+              maxArea = a;
+              bestFeat = f;
+            }
+          } catch (_) {}
+        });
+        const target = bestFeat || fc.features[0];
+        try {
+          const ptOnFeat = turf.pointOnFeature(target);
+          if (ptOnFeat && ptOnFeat.geometry && Array.isArray(ptOnFeat.geometry.coordinates)) {
+            const [lon, lat] = ptOnFeat.geometry.coordinates;
+            if (Number.isFinite(lat) && Number.isFinite(lon)) {
+              return L.latLng(lat, lon);
+            }
+          }
+        } catch (_) {}
+      }
+      if (fallbackBBox) {
+        return L.latLng((fallbackBBox.minLat + fallbackBBox.maxLat) / 2, (fallbackBBox.minLon + fallbackBBox.maxLon) / 2);
+      }
+      return null;
+    }
+
+    function createEmptyDeviceBuckets() {
+      return { CB: [], SW: [], DF: [], RC: [], AVR: [], CAP: [], TR: [] };
+    }
+
+    function createEmptyEqCounts() {
+      return { CB: 0, SW: 0, DF: 0, RC: 0, AVR: 0, CAP: 0, TR: 0 };
+    }
+
+    function getStreetViewUrl(lat, lon) {
+      return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${Number(lat).toFixed(6)},${Number(lon).toFixed(6)}`;
+    }
+
+    function openStreetViewNewTab(lat, lon) {
+      window.open(getStreetViewUrl(lat, lon), '_blank', 'noopener,noreferrer');
+    }
+
+    const CUSTOM_SUBSTATION_CODE_MAP = {
+      'สถานีไฟฟ้าระนอง 3': 'RNC',
+      'สถานีไฟฟ้าหัวหิน 4': 'HUD',
+      'สถานีไฟฟ้าบางคนที': 'KHA',
+      'สถานีไฟฟ้าแก่งกระจาน': 'KDA'
+    };
+
+    function toThreeLetterSubstationCode(rawName = '', rawDesc = '') {
+      const text = repairMojibakeText(rawName).replace(/\s+/g, ' ').trim();
+      const desc = repairMojibakeText(rawDesc).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+      if (CUSTOM_SUBSTATION_CODE_MAP[text]) {
+        return CUSTOM_SUBSTATION_CODE_MAP[text];
+      }
+
+      for (const [fullTh, code3] of Object.entries(CUSTOM_SUBSTATION_CODE_MAP)) {
+        if (text.includes(fullTh) || desc.includes(fullTh)) {
+          return code3;
+        }
+      }
+
+      const parenMatch = text.match(/\(([A-Za-z]{3})\)/);
+      if (parenMatch) {
+        return parenMatch[1].toUpperCase();
+      }
+
+      const alphaOnly = text.replace(/[^A-Za-z]/g, '').toUpperCase();
+      if (alphaOnly.length >= 3) {
+        return alphaOnly.slice(0, 3);
+      }
+
+      const descCode = desc.match(/\b([A-Za-z]{3})\b/);
+      if (descCode) {
+        return descCode[1].toUpperCase();
+      }
+
+      return text ? text.slice(0, 3).toUpperCase() : 'SUB';
+    }
+
+    function parseKmlXmlToGeoJson(kmlText) {
+      const features = [];
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(kmlText, 'text/xml');
+        const placemarks = Array.from(doc.getElementsByTagName('Placemark'));
+
+        placemarks.forEach((pm, idx) => {
+          const nameEl = pm.getElementsByTagName('name')[0];
+          const descEl = pm.getElementsByTagName('description')[0];
+          const rawPmName = repairMojibakeText(nameEl ? nameEl.textContent : '').replace(/\s+/g, ' ').trim();
+          const rawDesc = repairMojibakeText(descEl ? descEl.textContent : '').replace(/\s+/g, ' ').trim();
+          const cleanDesc = rawDesc.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+          const extData = {};
+          const simpleDatas = Array.from(pm.getElementsByTagName('SimpleData'));
+          simpleDatas.forEach(sd => {
+            const k = String(sd.getAttribute('name') || '').trim();
+            if (k) extData[k] = repairMojibakeText(sd.textContent);
+          });
+          const dataNodes = Array.from(pm.getElementsByTagName('Data'));
+          dataNodes.forEach(dn => {
+            const k = String(dn.getAttribute('name') || '').trim();
+            const valNode = dn.getElementsByTagName('value')[0];
+            if (k && valNode) extData[k] = repairMojibakeText(valNode.textContent);
+          });
+
+          const pointCoordEl = pm.getElementsByTagName('Point')[0]?.getElementsByTagName('coordinates')[0];
+          let geometry = null;
+          if (pointCoordEl && pointCoordEl.textContent) {
+            const parts = pointCoordEl.textContent.trim().split(/[\s,]+/).map(Number).filter(Number.isFinite);
+            if (parts.length >= 2) {
+              geometry = { type: 'Point', coordinates: [parts[0], parts[1]] };
+            }
+          }
+
+          if (!geometry) {
+            const polyCoordEl = pm.getElementsByTagName('Polygon')[0]?.getElementsByTagName('coordinates')[0];
+            if (polyCoordEl && polyCoordEl.textContent) {
+              const ring = polyCoordEl.textContent.trim().split(/\s+/).map(tok => {
+                const c = tok.split(',').map(Number).filter(Number.isFinite);
+                return c.length >= 2 ? [c[0], c[1]] : null;
+              }).filter(Boolean);
+              if (ring.length >= 3) {
+                geometry = { type: 'Polygon', coordinates: [ring] };
+              }
+            }
+          }
+
+          if (!geometry) return;
+
+          const fullName = rawPmName || extData.PM_NAME || extData.SUB_NAME || extData.NAME || `สถานีไฟฟ้า #${idx + 1}`;
+          const code3 = toThreeLetterSubstationCode(fullName, cleanDesc);
+
+          features.push({
+            type: 'Feature',
+            properties: {
+              ...extData,
+              SUB_CODE: code3,
+              FACILITYID: code3,
+              PM_NAME: fullName,
+              SUB_NAME: fullName,
+              NAME: fullName,
+              DESCRIPTION: cleanDesc || undefined
+            },
+            geometry
+          });
+        });
+      } catch (_) {}
+      return { type: 'FeatureCollection', features };
+    }
+
+    async function parseKmzArrayBufferToGeoJson(arrayBuffer) {
+      const merged = { type: 'FeatureCollection', features: [] };
+      if (!arrayBuffer) return merged;
+
+      const bytes = new Uint8Array(arrayBuffer);
+      const view = new DataView(arrayBuffer);
+      const decoder = new TextDecoder('utf-8');
+
+      // Locate ZIP End of Central Directory (EOCD)
+      let eocdOffset = -1;
+      const minOffset = Math.max(0, bytes.length - 65557);
+      for (let i = bytes.length - 22; i >= minOffset; i--) {
+        if (view.getUint32(i, true) === 0x06054b50) {
+          eocdOffset = i;
+          break;
+        }
+      }
+      if (eocdOffset === -1) return merged;
+
+      const totalEntries = view.getUint16(eocdOffset + 10, true);
+      let cdOffset = view.getUint32(eocdOffset + 16, true);
+
+      for (let i = 0; i < totalEntries; i++) {
+        if (cdOffset + 46 > bytes.length || view.getUint32(cdOffset, true) !== 0x02014b50) break;
+        const compMethod = view.getUint16(cdOffset + 10, true);
+        const compSize = view.getUint32(cdOffset + 20, true);
+        const nameLen = view.getUint16(cdOffset + 28, true);
+        const extraLen = view.getUint16(cdOffset + 30, true);
+        const commentLen = view.getUint16(cdOffset + 32, true);
+        const localHeaderOffset = view.getUint32(cdOffset + 42, true);
+
+        const fileName = decoder.decode(bytes.subarray(cdOffset + 46, cdOffset + 46 + nameLen));
+        cdOffset += 46 + nameLen + extraLen + commentLen;
+
+        if (!/\.kml$/i.test(fileName)) continue;
+        if (localHeaderOffset + 30 > bytes.length || view.getUint32(localHeaderOffset, true) !== 0x04034b50) continue;
+
+        const lhNameLen = view.getUint16(localHeaderOffset + 26, true);
+        const lhExtraLen = view.getUint16(localHeaderOffset + 28, true);
+        const dataStart = localHeaderOffset + 30 + lhNameLen + lhExtraLen;
+        const compSlice = bytes.subarray(dataStart, dataStart + compSize);
+
+        let kmlText = '';
+        if (compMethod === 0) {
+          kmlText = decoder.decode(compSlice);
+        } else if (compMethod === 8 && typeof DecompressionStream !== 'undefined') {
+          try {
+            const ds = new DecompressionStream('deflate-raw');
+            const writer = ds.writable.getWriter();
+            writer.write(compSlice);
+            writer.close();
+            const outBuf = await new Response(ds.readable).arrayBuffer();
+            kmlText = decoder.decode(new Uint8Array(outBuf));
+          } catch (_) {
+            try {
+              const ds2 = new DecompressionStream('deflate');
+              const w2 = ds2.writable.getWriter();
+              w2.write(compSlice);
+              w2.close();
+              const outBuf2 = await new Response(ds2.readable).arrayBuffer();
+              kmlText = decoder.decode(new Uint8Array(outBuf2));
+            } catch (__) {}
+          }
+        }
+
+        if (kmlText) {
+          const parsed = parseKmlXmlToGeoJson(kmlText);
+          if (parsed && Array.isArray(parsed.features)) {
+            merged.features.push(...parsed.features);
+          }
+        }
+      }
+
+      return merged;
+    }
+
+    async function loadSubstationKmzFallback(bases) {
+      const kmzNames = ['SUVSTATION.kmz', 'SUBSTATION.kmz'];
+      for (const kmzName of kmzNames) {
+        for (const base of bases) {
+          try {
+            const resp = await fetch(`${base}${kmzName}`);
+            if (!resp.ok) continue;
+            const buf = await resp.arrayBuffer();
+            const fc = await parseKmzArrayBufferToGeoJson(buf);
+            if (fc && Array.isArray(fc.features) && fc.features.length > 0) {
+              return fc;
+            }
+          } catch (_) {}
+        }
+      }
+      return null;
+    }
+
+    const cache = {
+      aojEntries: [],
+      aojByLevel: { '6': [], '15': [], '30': [], '55': [] },
+      aojRenderedKey: { '6': null, '15': null, '30': null, '55': null },
+      aojLayerGroups: {
+        '6': L.layerGroup(),
+        '15': L.layerGroup(),
+        '30': L.layerGroup(),
+        '55': L.layerGroup()
+      },
+      aojHighlightRegistry: new Map(),
+      hvTotalFeatures: 0,
+      totalHvKm: 0,
+      hvLineEntries: [],
+      hvLayerGroup: L.layerGroup(),
+      hvRenderedFar: null,
+      hv115Markers: { CB_115: [], SW_115: [] },
+      hv115LayerGroups: { CB_115: L.layerGroup(), SW_115: L.layerGroup() },
+      hv115RenderedState: { CB_115: null, SW_115: null },
+      substationMarkers: [],
+      substationLayerGroup: L.layerGroup(),
+      substationRenderedState: null,
+      mvLinesByFeeder: new Map(),
+      feederTotalKm: {},
+      feederGraphs: new Map(),
+      cbPointsByFeeder: {},
+      devicesByFeeder: new Map(),
+      feederBundleCache: new Map(),
+      activeFeedersOnMap: new Set(),
+      facilityIndex: new Map()
+    };
+
+    function setAojHighlight(uid, active) {
+      const item = cache.aojHighlightRegistry.get(uid);
+      if (!item) return;
+      (item.geoLayers || []).forEach(gl => {
+        gl.eachLayer(layer => {
+          if (typeof layer.setStyle === 'function') {
+            if (active) {
+              layer.setStyle({
+                color: item.baseColor,
+                weight: item.baseWeight + 3.8,
+                opacity: 1,
+                fillColor: item.baseFillColor,
+                fillOpacity: Math.max(item.hoverFillOpacity, 0.26),
+                dashArray: null
+              });
+              if (typeof layer.bringToFront === 'function') layer.bringToFront();
+            } else {
+              layer.setStyle({
+                color: item.baseColor,
+                weight: item.baseWeight,
+                opacity: item.baseOpacity,
+                fillColor: item.baseFillColor,
+                fillOpacity: item.baseFillOpacity,
+                dashArray: item.baseDashArray
+              });
+            }
+          }
+        });
+      });
+      if (item.tooltipEl) {
+        item.tooltipEl.style.setProperty('--aoj-accent', item.baseColor || '#2563eb');
+        item.tooltipEl.classList.toggle('aoj-tag-active', Boolean(active));
+      }
+    }
+
+    function updateAojCrossedHighlights(crossedByLevel) {
+      cache.aojHighlightRegistry.forEach(item => {
+        const setForLvl = (crossedByLevel && crossedByLevel[item.lvl]) || null;
+        const isCrossed = Boolean(setForLvl && item.areaName && setForLvl.has(item.areaName));
+        item.isCrossed = isCrossed;
+        if (item.tooltipEl) {
+          item.tooltipEl.style.setProperty('--aoj-accent', item.baseColor || '#2563eb');
+          item.tooltipEl.classList.toggle('aoj-tag-crossed', isCrossed);
+        }
+      });
+    }
+
+    const state = {
+      layers: {},
+      validFeeders: [],
+      selectedStations: new Set(),
+      selectedFeeders: new Set(),
+      mode: 'normal',
+      pins: [],
+      showPinLabels: true,
+      traceWaypoints: [],
+      rulerWaypoints: [],
+      activeDragItem: null,
+      suppressNextMapClick: false,
+      highlightLayer: null,
+      aojVisible: { '6': false, '15': false, '30': false, '55': false },
+      showHV_CON: false,
+      showCB_115: false,
+      showSW_115: false,
+      showSUBSTATION: false,
+      eqVisible: { CB: false, SW: false, DF: false, RC: false, AVR: false, CAP: false, TR: false },
+      lastLineEntries: [],
+      lastHvLineEntries: [],
+      lastCbPointsByFeeder: {},
+      feederGraphs: cache.feederGraphs,
+      feederTotalKm: cache.feederTotalKm,
+      lastZoomFar: null,
+      lastShowLabels: null,
+      panelCollapsed: false
+    };
+
+    const map = L.map('map', { preferCanvas: true, maxZoom: 20 }).setView([13.6, 99.8], 9);
+
+    function toggleSidePanel(forceCollapsed = null) {
+      const panelEl = document.getElementById('sidePanel');
+      const btnEl = document.getElementById('btnTogglePanel');
+      const arrowEl = document.getElementById('togglePanelArrow');
+      const textEl = document.getElementById('togglePanelText');
+
+      state.panelCollapsed = forceCollapsed !== null ? Boolean(forceCollapsed) : !state.panelCollapsed;
+      panelEl.classList.toggle('collapsed', state.panelCollapsed);
+      btnEl.classList.toggle('is-collapsed', state.panelCollapsed);
+
+      if (state.panelCollapsed) {
+        arrowEl.textContent = '◀';
+        textEl.textContent = 'เมนู';
+      } else {
+        arrowEl.textContent = '▶';
+        textEl.textContent = 'ซ่อน';
+      }
+
+      setTimeout(() => map.invalidateSize(), 220);
+    }
+
+    document.getElementById('btnTogglePanel').addEventListener('click', () => toggleSidePanel());
+
+    map.createPane('aojPane6');
+    map.getPane('aojPane6').style.zIndex = 330;
+    map.createPane('aojPane15');
+    map.getPane('aojPane15').style.zIndex = 340;
+    map.createPane('aojPane30');
+    map.getPane('aojPane30').style.zIndex = 350;
+    map.createPane('aojPane55');
+    map.getPane('aojPane55').style.zIndex = 360;
+    map.createPane('linePane');
+    map.getPane('linePane').style.zIndex = 420;
+    map.createPane('hvLinePane');
+    map.getPane('hvLinePane').style.zIndex = 460;
+    map.createPane('measurePane');
+    map.getPane('measurePane').style.zIndex = 580;
+    map.createPane('devicePane');
+    map.getPane('devicePane').style.zIndex = 650;
+    map.createPane('pinPane');
+    map.getPane('pinPane').style.zIndex = 680;
+    map.createPane('highlightPane');
+    map.getPane('highlightPane').style.zIndex = 700;
+
+    const baseLayers = {
+      'Esri Street Map': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 20,
+        maxNativeZoom: 18
+      }),
+      'Esri Satellite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 20,
+        maxNativeZoom: 17
+      }),
+      'Google Roadmap': L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        maxZoom: 20,
+        maxNativeZoom: 20
+      }),
+      'Google Hybrid': L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+        maxZoom: 20,
+        maxNativeZoom: 20
+      })
+    };
+    baseLayers['Esri Satellite'].addTo(map);
+    L.control.layers(baseLayers, null, { position: 'topleft', collapsed: false }).addTo(map);
+
+    const groups = {
+      AOJ_6: L.layerGroup().addTo(map),
+      AOJ_15: L.layerGroup().addTo(map),
+      AOJ_30: L.layerGroup().addTo(map),
+      AOJ_55: L.layerGroup().addTo(map),
+      LINE: L.layerGroup().addTo(map),
+      HV_LINE: L.layerGroup().addTo(map),
+      CB: L.layerGroup().addTo(map),
+      SW: L.layerGroup().addTo(map),
+      DF: L.layerGroup().addTo(map),
+      RC: L.layerGroup().addTo(map),
+      AVR: L.layerGroup().addTo(map),
+      CAP: L.layerGroup().addTo(map),
+      TR: L.layerGroup().addTo(map),
+      CB_115: L.layerGroup().addTo(map),
+      SW_115: L.layerGroup().addTo(map),
+      SUBSTATION: L.layerGroup().addTo(map),
+      PINS: L.layerGroup().addTo(map),
+      MEASURE: L.layerGroup().addTo(map),
+      HIGHLIGHT: L.layerGroup().addTo(map)
+    };
+
+    function getActiveSummaryAojLevel() {
+      if (state.aojVisible['55']) return '55';
+      if (state.aojVisible['30']) return '30';
+      if (state.aojVisible['15']) return '15';
+      if (state.aojVisible['6']) return '6';
+      return '55';
+    }
+
+    function isZoomFar() {
+      const z = map.getZoom ? map.getZoom() : 10;
+      return z <= 11;
+    }
+
+    function shouldShowFacilityLabels() {
+      const z = map.getZoom ? map.getZoom() : 10;
+      return z >= FACILITY_ZOOM_THRESHOLD;
+    }
+
+    function sanitizeFeederCode5(rawVal) {
+      const s = String(rawVal || '').trim().toUpperCase();
+      return FEEDER_5_REGEX.test(s) ? s : '';
+    }
+
+    function getFeederCodesFromProps(props = {}) {
+      const candidates = [
+        props.FEEDERID,
+        props.FEEDER,
+        props.CIRCUIT,
+        props.FEEDERID2,
+        props.FEEDER2,
+        props.CIRCUIT2
+      ];
+      const out = [];
+      candidates.forEach(v => {
+        const c = sanitizeFeederCode5(v);
+        if (c && !out.includes(c)) out.push(c);
+      });
+      return out;
+    }
+
+    function getPrimaryFeederCode5(props = {}) {
+      return getFeederCodesFromProps(props)[0] || '';
+    }
+
+    function getStationPrefix(code5) {
+      return code5 && code5.length === 5 ? code5.slice(0, 3).toUpperCase() : '';
+    }
+
+    function compareFeederCode(a, b) {
+      return String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' });
+    }
+
+    function getColorByFeederCode5(code5) {
+      const clean = String(code5 || '').trim().toUpperCase();
+      const suffix = clean.slice(-2);
+      if (FEEDER_SUFFIX_COLORS[suffix]) {
+        return FEEDER_SUFFIX_COLORS[suffix];
+      }
+      const num = parseInt(suffix, 10);
+      if (!Number.isNaN(num) && num > 0) {
+        return FEEDER_FALLBACK_COLORS[(num - 1) % FEEDER_FALLBACK_COLORS.length];
+      }
+      return '#eab308';
+    }
+
+    function getSubtypeNum(props = {}) {
+      const raw = props.SUBTYPECODE ?? props.SUBTYPECOD ?? props.SUBTYPE_CODE;
+      return Number(raw);
+    }
+
+    function detectEqKey(lname = '', props = {}) {
+      const u = String(lname || '').toUpperCase();
+      if (u.startsWith('CB_115')) return 'CB_115';
+      if (u.startsWith('SW_115')) return 'SW_115';
+      if (u.startsWith('DF') || u.startsWith('SW')) {
+        const sub = getSubtypeNum(props);
+        if (sub === DF_SUBTYPE_CODE) return 'DF';
+        return 'SW';
+      }
+      return EQ_KEYS.find(k => u.startsWith(k)) || null;
+    }
+
+    function isValidDeviceFeature(eqKey, props = {}) {
+      if (eqKey === 'DF') {
+        return getSubtypeNum(props) === DF_SUBTYPE_CODE;
+      }
+      if (eqKey === 'SW') {
+        return getSubtypeNum(props) !== DF_SUBTYPE_CODE;
+      }
+      if (eqKey === 'SW_115') {
+        return !EXCLUDED_SW_115_SUBTYPES.has(getSubtypeNum(props));
+      }
+      return true;
+    }
+
+    function getPointLatLngStrict(geom) {
+      if (!geom || geom.type !== 'Point' || !Array.isArray(geom.coordinates)) return null;
+      const [lon, lat] = geom.coordinates;
+      return (typeof lat === 'number' && typeof lon === 'number' && Number.isFinite(lat) && Number.isFinite(lon))
+        ? [lat, lon]
+        : null;
+    }
+
+    function extractLineParts(geom) {
+      const parts = [];
+      if (!geom || !geom.coordinates) return parts;
+      if (geom.type === 'LineString') {
+        const line = geom.coordinates
+          .filter(pt => Array.isArray(pt) && typeof pt[0] === 'number' && typeof pt[1] === 'number')
+          .map(pt => [pt[1], pt[0]]);
+        if (line.length >= 2) parts.push(line);
+      } else if (geom.type === 'MultiLineString') {
+        geom.coordinates.forEach(rawLine => {
+          const line = (rawLine || [])
+            .filter(pt => Array.isArray(pt) && typeof pt[0] === 'number' && typeof pt[1] === 'number')
+            .map(pt => [pt[1], pt[0]]);
+          if (line.length >= 2) parts.push(line);
+        });
+      }
+      return parts;
+    }
+
+    function computePartsBBox(parts) {
+      let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+      let hasPt = false;
+      (parts || []).forEach(line => {
+        for (let i = 0; i < line.length; i++) {
+          const lat = line[i][0], lon = line[i][1];
+          if (lat < minLat) minLat = lat;
+          if (lat > maxLat) maxLat = lat;
+          if (lon < minLon) minLon = lon;
+          if (lon > maxLon) maxLon = lon;
+          hasPt = true;
+        }
+      });
+      return hasPt ? { minLat, maxLat, minLon, maxLon } : null;
+    }
+
+    function computeFeatureBBox(feature) {
+      const g = feature && feature.geometry;
+      if (!g || !g.coordinates) return null;
+      let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+      let hasPt = false;
+      (function walk(c) {
+        if (!Array.isArray(c)) return;
+        if (typeof c[0] === 'number' && typeof c[1] === 'number') {
+          const lon = c[0], lat = c[1];
+          if (lat < minLat) minLat = lat;
+          if (lat > maxLat) maxLat = lat;
+          if (lon < minLon) minLon = lon;
+          if (lon > maxLon) maxLon = lon;
+          hasPt = true;
+        } else {
+          for (let i = 0; i < c.length; i++) walk(c[i]);
+        }
+      })(g.coordinates);
+      return hasPt ? { minLat, maxLat, minLon, maxLon } : null;
+    }
+
+    function bboxIntersects(a, b) {
+      if (!a || !b) return true;
+      return !(a.maxLat < b.minLat || a.minLat > b.maxLat || a.maxLon < b.minLon || a.minLon > b.maxLon);
+    }
+
+    function pointInBBox(lat, lon, b) {
+      if (!b) return true;
+      return lat >= b.minLat && lat <= b.maxLat && lon >= b.minLon && lon <= b.maxLon;
+    }
+
+    function segLengthKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const p1 = lat1 * Math.PI / 180, p2 = lat2 * Math.PI / 180;
+      const dp = (lat2 - lat1) * Math.PI / 180, dl = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(a));
+    }
+
+    function lineCoordsLengthKm(coords) {
+      let sum = 0;
+      for (let i = 0; i < coords.length - 1; i++) {
+        sum += segLengthKm(coords[i][0], coords[i][1], coords[i + 1][0], coords[i + 1][1]);
+      }
+      return sum;
+    }
+
+    function geomLengthKm(geom) {
+      return extractLineParts(geom).reduce((acc, part) => acc + lineCoordsLengthKm(part), 0);
+    }
+
+    function projectPointOntoSegment(lat, lon, a, b) {
+      const ax = a[1], ay = a[0];
+      const bx = b[1], by = b[0];
+      const px = lon, py = lat;
+      const dx = bx - ax;
+      const dy = by - ay;
+      const lenSq = dx * dx + dy * dy;
+      let t = 0;
+      if (lenSq > 0) {
+        t = ((px - ax) * dx + (py - ay) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+      }
+      const projLat = ay + t * dy;
+      const projLon = ax + t * dx;
+      const distKm = segLengthKm(lat, lon, projLat, projLon);
+      return { lat: projLat, lon: projLon, distKm, t };
+    }
+
+    function snapPointToLineParts(lat, lon, partsList, maxKm = 2.5) {
+      let best = null;
+      let bestDist = Infinity;
+      const degPad = (maxKm / 111.0) * 1.4;
+
+      partsList.forEach(item => {
+        if (item.bbox) {
+          if (lat < item.bbox.minLat - degPad || lat > item.bbox.maxLat + degPad ||
+              lon < item.bbox.minLon - degPad || lon > item.bbox.maxLon + degPad) {
+            return;
+          }
+        }
+        const tag = item.tag || '';
+        (item.parts || []).forEach(line => {
+          for (let i = 0; i < line.length - 1; i++) {
+            const p1 = line[i], p2 = line[i + 1];
+            const minLa = p1[0] < p2[0] ? p1[0] : p2[0];
+            const maxLa = p1[0] > p2[0] ? p1[0] : p2[0];
+            const minLo = p1[1] < p2[1] ? p1[1] : p2[1];
+            const maxLo = p1[1] > p2[1] ? p1[1] : p2[1];
+            if (lat < minLa - degPad || lat > maxLa + degPad || lon < minLo - degPad || lon > maxLo + degPad) {
+              continue;
+            }
+            const proj = projectPointOntoSegment(lat, lon, p1, p2);
+            if (proj.distKm < bestDist) {
+              bestDist = proj.distKm;
+              best = {
+                lat: proj.lat,
+                lon: proj.lon,
+                tag,
+                line,
+                segIdx: i,
+                distKm: proj.distKm
+              };
+            }
+          }
+        });
+      });
+      return best && bestDist <= maxKm ? best : null;
+    }
+
+    function snapPointToFeederLines(lat, lon, fdrCode, lineEntries, maxKm = 2.5) {
+      let sourceList;
+      if (fdrCode && cache.mvLinesByFeeder.has(fdrCode)) {
+        sourceList = cache.mvLinesByFeeder.get(fdrCode).map(item => ({ tag: item.fdr, parts: item.parts, bbox: item.bbox }));
+      } else {
+        sourceList = (lineEntries || []).filter(item => {
+          if (fdrCode && item.fdr !== fdrCode) return false;
+          if (!fdrCode && !state.selectedFeeders.has(item.fdr)) return false;
+          return true;
+        }).map(item => ({ tag: item.fdr, parts: item.parts, bbox: item.bbox }));
+      }
+
+      const hit = snapPointToLineParts(lat, lon, sourceList, maxKm);
+      return hit ? { ...hit, fdr: hit.tag } : null;
+    }
+
+    function getSnapRadiusKm() {
+      const z = map.getZoom ? map.getZoom() : 12;
+      if (z <= 10) return 3.0;
+      if (z <= 12) return 1.5;
+      if (z <= 14) return 0.75;
+      return 0.4;
+    }
+
+    function snapStrictToConductor(lat, lon, maxKm = null) {
+      const limit = maxKm ?? getSnapRadiusKm();
+      const mvParts = [];
+      state.selectedFeeders.forEach(fdr => {
+        const list = cache.mvLinesByFeeder.get(fdr) || [];
+        for (let i = 0; i < list.length; i++) {
+          mvParts.push({ tag: fdr, parts: list[i].parts, bbox: list[i].bbox, isHv: false });
+        }
+      });
+
+      const hvParts = state.showHV_CON
+        ? cache.hvLineEntries.map(item => ({ tag: item.tag || '115 kV', parts: item.parts, bbox: item.bbox, isHv: true }))
+        : [];
+
+      const hit = snapPointToLineParts(lat, lon, [...mvParts, ...hvParts], limit);
+      if (!hit) return null;
+      const isHv = hit.tag === '115 kV';
+      return {
+        ...hit,
+        fdr: isHv ? '' : hit.tag,
+        isHv
+      };
+    }
+
+    function pointInRing(lon, lat, ring) {
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const xi = ring[i][0], yi = ring[i][1];
+        const xj = ring[j][0], yj = ring[j][1];
+        const intersect = ((yi > lat) !== (yj > lat)) &&
+          (lon < ((xj - xi) * (lat - yi)) / ((yj - yi) || 1e-12) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function pointInGeoJsonFeature(lat, lon, feature, bbox = null) {
+      if (bbox && !pointInBBox(lat, lon, bbox)) return false;
+      const g = feature && feature.geometry;
+      if (!g || !g.coordinates) return false;
+      if (g.type === 'Polygon') {
+        return g.coordinates.some(ring => pointInRing(lon, lat, ring));
+      }
+      if (g.type === 'MultiPolygon') {
+        return g.coordinates.some(poly => poly.some(ring => pointInRing(lon, lat, ring)));
+      }
+      return false;
+    }
+
+    function getMvConductorFeatureCollections() {
+      return Object.entries(state.layers)
+        .filter(([k]) => {
+          const u = k.toUpperCase();
+          return u.includes('MV_CONDUCTOR') || u.includes('MV_CON') || u.includes('MT_MV');
+        })
+        .map(([, fc]) => fc)
+        .filter(fc => fc && Array.isArray(fc.features));
+    }
+
+    function getHvConductorFeatureCollection() {
+      const hit = Object.entries(state.layers).find(([k]) => {
+        const u = k.toUpperCase();
+        return u === 'HV_CON' || u.includes('HV_CONDUCTOR') || u.includes('HV_CON');
+      });
+      return hit ? hit[1] : null;
+    }
+
+    function safeBufferZero(feat) {
+      if (typeof turf === 'undefined' || !feat || !feat.geometry) return feat;
+      try {
+        const buf = turf.buffer(feat, 0, { units: 'kilometers' });
+        return buf && buf.geometry ? buf : feat;
+      } catch (_) {
+        return feat;
+      }
+    }
+
+    function safeUnionFeatures(a, b) {
+      if (typeof turf === 'undefined' || !a || !b) return null;
+      try {
+        const u = turf.union(turf.featureCollection([a, b]));
+        return u && u.geometry ? u : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function dissolveAojByLevel(aojEntries, levelKey) {
+      const grouped = new Map();
+      aojEntries.forEach(entry => {
+        const h = entry.hierarchy;
+        let groupKey = '';
+        let displayName = '';
+        let displayCode = '';
+        let displayJCode = '';
+
+        if (levelKey === '6') {
+          displayName = h.n6;
+          displayCode = h.c6;
+          displayJCode = '';
+          groupKey = h.c6 || h.n6;
+        } else if (levelKey === '15') {
+          displayName = h.n15;
+          displayCode = h.c15;
+          displayJCode = h.j15;
+          groupKey = h.c15 || h.j15 || h.n15;
+        } else if (levelKey === '30') {
+          displayName = h.n30;
+          displayCode = h.c30;
+          displayJCode = h.j30;
+          groupKey = h.c30 || h.j30 || h.n30;
+        } else {
+          displayName = h.n55;
+          displayCode = h.c55;
+          displayJCode = h.j55;
+          groupKey = h.c55 || h.j55 || h.n55;
+        }
+
+        if (!grouped.has(groupKey)) {
+          grouped.set(groupKey, {
+            key: groupKey,
+            name: displayName,
+            code: displayCode,
+            jcode: displayJCode,
+            items: []
+          });
+        }
+        grouped.get(groupKey).items.push(entry);
+      });
+
+      const result = [];
+      grouped.forEach(grp => {
+        if (levelKey === '55' || grp.items.length === 1) {
+          const fc = {
+            type: 'FeatureCollection',
+            features: grp.items.map(it => it.feature)
+          };
+          let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+          fc.features.forEach(f => {
+            const b = computeFeatureBBox(f);
+            if (!b) return;
+            if (b.minLat < minLat) minLat = b.minLat;
+            if (b.maxLat > maxLat) maxLat = b.maxLat;
+            if (b.minLon < minLon) minLon = b.minLon;
+            if (b.maxLon > maxLon) maxLon = b.maxLon;
+          });
+          const bbox = Number.isFinite(minLat) ? { minLat, maxLat, minLon, maxLon } : null;
+          const center = computeInteriorLabelLatLng(fc, bbox) || grp.items[0].center;
+          result.push({
+            key: grp.key,
+            name: grp.name,
+            code: grp.code,
+            jcode: grp.jcode,
+            subCount: grp.items.length,
+            subNames: Array.from(new Set(grp.items.map(x => x.name))),
+            featureCollection: fc,
+            bbox,
+            center
+          });
+          return;
+        }
+
+        const outFeatures = [];
+        let merged = null;
+
+        grp.items.forEach(it => {
+          const geomFeat = safeBufferZero(it.feature);
+          if (!merged) {
+            merged = geomFeat;
+            return;
+          }
+
+          const u = safeUnionFeatures(merged, geomFeat);
+          if (u) {
+            merged = u;
+          } else {
+            outFeatures.push(geomFeat);
+          }
+        });
+
+        if (merged) outFeatures.unshift(merged);
+
+        const fc = {
+          type: 'FeatureCollection',
+          features: outFeatures
+        };
+
+        let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+        outFeatures.forEach(f => {
+          const b = computeFeatureBBox(f);
+          if (!b) return;
+          if (b.minLat < minLat) minLat = b.minLat;
+          if (b.maxLat > maxLat) maxLat = b.maxLat;
+          if (b.minLon < minLon) minLon = b.minLon;
+          if (b.maxLon > maxLon) maxLon = b.maxLon;
+        });
+        const bbox = Number.isFinite(minLat) ? { minLat, maxLat, minLon, maxLon } : null;
+        const center = computeInteriorLabelLatLng(fc, bbox);
+
+        result.push({
+          key: grp.key,
+          name: grp.name,
+          code: grp.code,
+          jcode: grp.jcode,
+          subCount: grp.items.length,
+          subNames: Array.from(new Set(grp.items.map(x => x.name))),
+          featureCollection: fc,
+          bbox,
+          center
+        });
+      });
+
+      return result;
+    }
+
+    function updateAojControlsUi() {
+      AOJ_LEVELS.forEach(lvl => {
+        const el = document.getElementById(`cntAOJ_${lvl}`);
+        if (el) el.textContent = String((cache.aojByLevel[lvl] || []).length);
+      });
+    }
+
+    function getAojNameForLevel(aojEntry, levelKey) {
+      if (!aojEntry || !aojEntry.hierarchy) return aojEntry ? aojEntry.name : '';
+      if (levelKey === '6') return aojEntry.hierarchy.n6 || aojEntry.name;
+      if (levelKey === '15') return aojEntry.hierarchy.n15 || aojEntry.name;
+      if (levelKey === '30') return aojEntry.hierarchy.n30 || aojEntry.name;
+      return aojEntry.hierarchy.n55 || aojEntry.name;
+    }
+
+    function buildStaticIndexes() {
+      cache.aojEntries = [];
+      cache.aojByLevel = { '6': [], '15': [], '30': [], '55': [] };
+      cache.aojRenderedKey = { '6': null, '15': null, '30': null, '55': null };
+      cache.aojHighlightRegistry.clear();
+      AOJ_LEVELS.forEach(lvl => cache.aojLayerGroups[lvl].clearLayers());
+
+      cache.hvTotalFeatures = 0;
+      cache.totalHvKm = 0;
+      cache.hvLineEntries = [];
+      cache.hvLayerGroup.clearLayers();
+      cache.hvRenderedFar = null;
+
+      cache.hv115Markers = { CB_115: [], SW_115: [] };
+      cache.hv115LayerGroups.CB_115.clearLayers();
+      cache.hv115LayerGroups.SW_115.clearLayers();
+      cache.hv115RenderedState = { CB_115: null, SW_115: null };
+      cache.substationMarkers = [];
+      cache.substationLayerGroup.clearLayers();
+      cache.substationRenderedState = null;
+
+      cache.mvLinesByFeeder.clear();
+      cache.feederTotalKm = {};
+      cache.feederGraphs.clear();
+      cache.cbPointsByFeeder = {};
+      cache.devicesByFeeder.clear();
+      cache.feederBundleCache.clear();
+      cache.activeFeedersOnMap.clear();
+      cache.facilityIndex.clear();
+
+      state.feederGraphs = cache.feederGraphs;
+      state.feederTotalKm = cache.feederTotalKm;
+
+      if (state.layers.AOJ) {
+        (state.layers.AOJ.features || []).forEach(f => {
+          const props = f.properties || {};
+          const labelName = repairMojibakeText(props.NAME_55 ?? props.name_55 ?? props.AOJ_NAME ?? props.GIS_NAME_55 ?? props.NAME ?? '');
+          const hierarchy = resolveAojHierarchy(props, labelName);
+          const bbox = computeFeatureBBox(f);
+          const center = computeInteriorLabelLatLng({ type: 'FeatureCollection', features: [f] }, bbox);
+          cache.aojEntries.push({
+            feature: f,
+            name: hierarchy.n55,
+            hierarchy,
+            bbox,
+            center
+          });
+        });
+
+        AOJ_LEVELS.forEach(lvl => {
+          cache.aojByLevel[lvl] = dissolveAojByLevel(cache.aojEntries, lvl);
+        });
+      }
+
+      const mvCollections = getMvConductorFeatureCollections();
+      mvCollections.forEach(mvFc => {
+        (mvFc.features || []).forEach(f => {
+          if (!f || !f.geometry || (f.geometry.type !== 'LineString' && f.geometry.type !== 'MultiLineString')) return;
+          const props = f.properties || {};
+          const fdr = getPrimaryFeederCode5(props);
+          if (!fdr) return;
+
+          const lenKm = typeof props.LEN_KM === 'number' ? props.LEN_KM : geomLengthKm(f.geometry);
+          const parts = extractLineParts(f.geometry);
+          if (parts.length === 0) return;
+          const bbox = computePartsBBox(parts);
+
+          if (!cache.mvLinesByFeeder.has(fdr)) cache.mvLinesByFeeder.set(fdr, []);
+          cache.mvLinesByFeeder.get(fdr).push({ fdr, lenKm, parts, bbox, feature: f });
+          cache.feederTotalKm[fdr] = (cache.feederTotalKm[fdr] || 0) + lenKm;
+        });
+      });
+
+      const hvFc = getHvConductorFeatureCollection();
+      if (hvFc && Array.isArray(hvFc.features)) {
+        cache.hvTotalFeatures = hvFc.features.length;
+        hvFc.features.forEach(f => {
+          if (!f || !f.geometry || (f.geometry.type !== 'LineString' && f.geometry.type !== 'MultiLineString')) return;
+          const props = f.properties || {};
+          const lenKm = typeof props.LEN_KM === 'number' ? props.LEN_KM : geomLengthKm(f.geometry);
+          const parts = extractLineParts(f.geometry);
+          const bbox = computePartsBBox(parts);
+          cache.totalHvKm += lenKm;
+          cache.hvLineEntries.push({ tag: '115 kV', lenKm, parts, bbox, feature: f });
+        });
+      }
+      state.lastHvLineEntries = cache.hvLineEntries;
+
+      const allEqOrder = [...HV_EQ_KEYS, ...EQ_KEYS];
+      allEqOrder.forEach(targetEq => {
+        Object.entries(state.layers).forEach(([lname, fc]) => {
+          if (lname === 'AOJ') return;
+          const uName = String(lname || '').toUpperCase();
+          if (uName.includes('MV_CON') || uName.includes('MV_CONDUCTOR') || uName.includes('HV_CON')) return;
+
+          (fc.features || []).forEach(f => {
+            const props = f.properties || {};
+            const eqKey = detectEqKey(lname, props);
+            if (eqKey !== targetEq) return;
+            if (!isValidDeviceFeature(eqKey, props)) return;
+            const latlng = getPointLatLngStrict(f.geometry);
+            if (!latlng) return;
+
+            const fid = String(props.FACILITYID || '').trim();
+            if (fid) {
+              const fidLower = fid.toLowerCase();
+              if (!cache.facilityIndex.has(fidLower)) {
+                cache.facilityIndex.set(fidLower, {
+                  fid,
+                  eqKey,
+                  fdr: getPrimaryFeederCode5(props),
+                  latlng
+                });
+              }
+            }
+
+            if (HV_EQ_KEYS.includes(eqKey)) {
+              cache.hv115Markers[eqKey].push({ eqKey, props, latlng });
+              return;
+            }
+
+            const fdrCodes = getFeederCodesFromProps(props);
+            if (fdrCodes.length === 0) return;
+
+            if (eqKey === 'CB') {
+              fdrCodes.forEach(fdrCode => {
+                if (!cache.cbPointsByFeeder[fdrCode]) cache.cbPointsByFeeder[fdrCode] = [];
+                cache.cbPointsByFeeder[fdrCode].push(latlng);
+              });
+            }
+
+            fdrCodes.forEach(fdr => {
+              if (!cache.devicesByFeeder.has(fdr)) {
+                cache.devicesByFeeder.set(fdr, createEmptyDeviceBuckets());
+              }
+              cache.devicesByFeeder.get(fdr)[eqKey].push({
+                eqKey,
+                props,
+                fdrCodes,
+                activeFdr: fdr,
+                latlng,
+                scopeComputed: false,
+                loadKm: 0,
+                loadNodeKeys: null,
+                cutNodes: null
+              });
+            });
+          });
+        });
+      });
+
+      state.lastCbPointsByFeeder = cache.cbPointsByFeeder;
+      updateAojControlsUi();
+      document.getElementById('cnt_CB_115').textContent = String(cache.hv115Markers.CB_115.length);
+      document.getElementById('cnt_SW_115').textContent = String(cache.hv115Markers.SW_115.length);
+
+      if (state.layers.SUBSTATION && Array.isArray(state.layers.SUBSTATION.features)) {
+        state.layers.SUBSTATION.features.forEach((f, idx) => {
+          const props = f.properties || {};
+          let latlng = getPointLatLngStrict(f.geometry);
+          if (!latlng && f.geometry) {
+            const pt = computeInteriorLabelLatLng({ type: 'FeatureCollection', features: [f] }, computeFeatureBBox(f));
+            if (pt) latlng = [pt.lat, pt.lng];
+          }
+          if (!latlng) return;
+
+          const fullName = repairMojibakeText(
+            props.PM_NAME ?? props.pm_name ?? props.SUB_NAME ?? props.sub_name ?? props.NAME ?? props.name ?? props.STATION_NAME ?? ''
+          ).trim();
+          const descText = repairMojibakeText(props.DESCRIPTION ?? props.description ?? '').trim();
+          const code3 = toThreeLetterSubstationCode(fullName || `SUB_${idx + 1}`, descText);
+
+          cache.substationMarkers.push({
+            props,
+            latlng,
+            fid: code3,
+            abbrText: code3,
+            labelText: fullName || code3
+          });
+
+          [code3, fullName, props.PM_NAME, props.SUB_NAME, props.NAME].filter(Boolean).forEach(keyStr => {
+            const kLower = String(keyStr).trim().toLowerCase();
+            if (kLower && !cache.facilityIndex.has(kLower)) {
+              cache.facilityIndex.set(kLower, {
+                fid: code3,
+                eqKey: 'SUBSTATION',
+                fdr: '',
+                latlng
+              });
+            }
+          });
+        });
+      }
+      document.getElementById('cnt_SUBSTATION').textContent = String(cache.substationMarkers.length);
+    }
+
+    function syncFeedersAndCommandIndex() {
+      buildStaticIndexes();
+
+      const feederSet = new Set(cache.mvLinesByFeeder.keys());
+      cache.devicesByFeeder.forEach((_, fdr) => feederSet.add(fdr));
+      state.validFeeders = Array.from(feederSet).sort(compareFeederCode);
+
+      const stations = Array.from(new Set(state.validFeeders.map(getStationPrefix).filter(Boolean))).sort(compareFeederCode);
+      state.selectedStations = new Set(Array.from(state.selectedStations).filter(st => stations.includes(st)));
+      renderStationGrid(stations);
+
+      const validSet = new Set(state.validFeeders);
+      state.selectedFeeders = new Set(Array.from(state.selectedFeeders).filter(c => validSet.has(c)));
+
+      renderFeederList();
+      redrawAll();
+    }
+
+    function renderStationGrid(stations) {
+      const grid = document.getElementById('stationGrid');
+      const statEl = document.getElementById('stationStat');
+      const sortedSt = [...stations].sort(compareFeederCode);
+      statEl.textContent = state.selectedStations.size === 0
+        ? 'สถานี: ทุกสถานี'
+        : `สถานีที่เลือก: ${Array.from(state.selectedStations).sort(compareFeederCode).join(', ')}`;
+
+      grid.innerHTML = sortedSt.map(st => {
+        const checked = state.selectedStations.has(st) ? 'checked' : '';
+        return `
+          <label class="st-chip">
+            <input type="checkbox" class="st-chk" value="${st}" ${checked} />
+            <span>${st}</span>
+          </label>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.st-chk').forEach(chk => {
+        chk.addEventListener('change', e => {
+          if (e.target.checked) state.selectedStations.add(e.target.value);
+          else state.selectedStations.delete(e.target.value);
+          renderStationGrid(sortedSt);
+          renderFeederList();
+        });
+      });
+    }
+
+    function getShownFeeders() {
+      const q = (document.getElementById('feederSearch').value || '').trim().toLowerCase();
+      return state.validFeeders
+        .filter(code => {
+          if (state.selectedStations.size > 0 && !state.selectedStations.has(getStationPrefix(code))) return false;
+          if (q && !code.toLowerCase().includes(q)) return false;
+          return true;
+        })
+        .sort(compareFeederCode);
+    }
+
+    function renderFeederList() {
+      const listEl = document.getElementById('feederList');
+      const shown = getShownFeeders();
+
+      if (shown.length === 0) {
+        listEl.innerHTML = '<div style="padding:6px; color:#64748b;">ไม่พบวงจร 5 หลักในเงื่อนไขนี้</div>';
+      } else {
+        listEl.innerHTML = shown.map(code => {
+          const checked = state.selectedFeeders.has(code) ? 'checked' : '';
+          const col = getColorByFeederCode5(code);
+          return `
+            <label class="feeder-item">
+              <span class="feeder-left">
+                <input type="checkbox" class="fdr-chk" value="${code}" ${checked} />
+                <span class="fdr-color" style="background:${col};"></span>
+                <span class="feeder-name">${code}</span>
+              </span>
+            </label>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.fdr-chk').forEach(chk => {
+          chk.addEventListener('change', e => {
+            if (e.target.checked) state.selectedFeeders.add(e.target.value);
+            else state.selectedFeeders.delete(e.target.value);
+            updateFeederStatText();
+            redrawAll();
+          });
+        });
+      }
+
+      updateFeederStatText();
+    }
+
+    function updateFeederStatText() {
+      document.getElementById('feederStat').textContent =
+        `เลือกแล้ว ${state.selectedFeeders.size} / ${state.validFeeders.length} วงจร`;
+    }
+
+    function getDeviceStateLabel(eqKey, props = {}) {
+      if (!SWITCH_EQ_KEYS.has(eqKey)) return null;
+      let rawVal = null;
+      if (eqKey === 'CB' || eqKey === 'CB_115') {
+        rawVal = props.NORMALSTAT ?? props.NORMALSTATUS ?? props.PRESENTPOS ?? props.PRESENTPOSITION;
+      } else if (eqKey === 'RC') {
+        rawVal = props.NORMALPOSI ?? props.NORMALSTAT ?? props.NORMALSTATUS ?? props.PRESENTPOS;
+      } else if (eqKey === 'SW' || eqKey === 'DF' || eqKey === 'SW_115') {
+        rawVal = props.NORMALSTAT ?? props.PRESENTPOS ?? props.NORMALSTATUS ?? props.NORMALPOSI;
+      }
+
+      const s = String(rawVal ?? '').trim().toUpperCase();
+      if (rawVal === 1 || s === '1' || s === 'CLOSE' || s === 'CLOSED') return 'CLOSE';
+      if (rawVal === 0 || s === '0' || s === 'OPEN' || s === 'OPENED') return 'OPEN';
+      return 'CLOSE';
+    }
+
+    function parseTransformerPhase(props = {}) {
+      const rawDesig = props.PHASEDESIG ?? props.PHASEDESIGNATION ?? props.PHASE;
+      const numDesig = Number(rawDesig);
+      const a = Number(props.PHASEA_KVA ?? 0);
+      const b = Number(props.PHASEB_KVA ?? 0);
+      const c = Number(props.PHASEC_KVA ?? 0);
+
+      if (numDesig === 7 || (a > 0 && b > 0 && c > 0)) return 'ABC';
+      if (numDesig === 6 || (a > 0 && b > 0 && c <= 0)) return 'AB';
+      if (numDesig === 5 || (a > 0 && c > 0 && b <= 0)) return 'AC';
+      if (numDesig === 3 || (b > 0 && c > 0 && a <= 0)) return 'BC';
+      if (numDesig === 4 || (a > 0 && b <= 0 && c <= 0)) return 'A';
+      if (numDesig === 2 || (b > 0 && a <= 0 && c <= 0)) return 'B';
+      if (numDesig === 1 || (c > 0 && a <= 0 && b <= 0)) return 'C';
+
+      const clean = String(rawDesig ?? '').toUpperCase().replace(/[^A-Z]/g, '');
+      if (clean.includes('ABC')) return 'ABC';
+      if (clean.includes('AB')) return 'AB';
+      if (clean.includes('AC')) return 'AC';
+      if (clean.includes('BC')) return 'BC';
+      if (clean === 'A' || clean === 'B' || clean === 'C') return clean;
+      return 'OTHER';
+    }
+
+    function getTransformerKva(props = {}) {
+      const direct = Number(props.RATEKVA ?? props.KVA ?? 0);
+      if (direct > 0) return direct;
+      const sumPh = Number(props.PHASEA_KVA ?? 0) + Number(props.PHASEB_KVA ?? 0) + Number(props.PHASEC_KVA ?? 0);
+      return sumPh > 0 ? sumPh : 0;
+    }
+
+    function getTransformerPhaseKva(props = {}) {
+      const a = Number(props.PHASEA_KVA ?? 0);
+      const b = Number(props.PHASEB_KVA ?? 0);
+      const c = Number(props.PHASEC_KVA ?? 0);
+      if (a > 0 || b > 0 || c > 0) {
+        return { a, b, c };
+      }
+      const kva = getTransformerKva(props);
+      const ph = parseTransformerPhase(props);
+      if (kva <= 0) return { a: 0, b: 0, c: 0 };
+      if (ph === 'ABC') return { a: kva / 3, b: kva / 3, c: kva / 3 };
+      if (ph === 'AB') return { a: kva / 2, b: kva / 2, c: 0 };
+      if (ph === 'AC') return { a: kva / 2, b: 0, c: kva / 2 };
+      if (ph === 'BC') return { a: 0, b: kva / 2, c: kva / 2 };
+      if (ph === 'A') return { a: kva, b: 0, c: 0 };
+      if (ph === 'B') return { a: 0, b: kva, c: 0 };
+      if (ph === 'C') return { a: 0, b: 0, c: kva };
+      return { a: 0, b: 0, c: 0 };
+    }
+
+    function coordId(lat, lon, scale = 100000) {
+      return `${Math.round(lat * scale)},${Math.round(lon * scale)}`;
+    }
+
+    function buildGraphFromPartsList(partsList) {
+      const nodes = new Map();
+
+      function addEdge(fromKey, fromPt, toKey, toPt, w, pathCoords) {
+        if (fromKey === toKey || w <= 0) return;
+        if (!nodes.has(fromKey)) nodes.set(fromKey, { key: fromKey, lat: fromPt[0], lon: fromPt[1], adj: [] });
+        if (!nodes.has(toKey)) nodes.set(toKey, { key: toKey, lat: toPt[0], lon: toPt[1], adj: [] });
+        nodes.get(fromKey).adj.push({ to: toKey, w, path: pathCoords });
+        nodes.get(toKey).adj.push({ to: fromKey, w, path: [...pathCoords].reverse() });
+      }
+
+      (partsList || []).forEach(line => {
+        if (!line || line.length < 2) return;
+        for (let i = 0; i < line.length - 1; i++) {
+          const p1 = line[i];
+          const p2 = line[i + 1];
+          const k1 = coordId(p1[0], p1[1]);
+          const k2 = coordId(p2[0], p2[1]);
+          const w = segLengthKm(p1[0], p1[1], p2[0], p2[1]);
+          addEdge(k1, p1, k2, p2, w, [p1, p2]);
+        }
+      });
+
+      const gridSize = 0.004;
+      const buckets = new Map();
+      const nodeArr = Array.from(nodes.values());
+
+      nodeArr.forEach(n => {
+        const bKey = `${Math.floor(n.lat / gridSize)},${Math.floor(n.lon / gridSize)}`;
+        if (!buckets.has(bKey)) buckets.set(bKey, []);
+        buckets.get(bKey).push(n);
+      });
+
+      const checkedPairs = new Set();
+      nodeArr.forEach(n1 => {
+        const gx = Math.floor(n1.lat / gridSize);
+        const gy = Math.floor(n1.lon / gridSize);
+        for (let dx = -1; dx <= 1; dx++) {
+          for (let dy = -1; dy <= 1; dy++) {
+            const cell = buckets.get(`${gx + dx},${gy + dy}`);
+            if (!cell) continue;
+            for (const n2 of cell) {
+              if (n1.key === n2.key) continue;
+              const pairKey = n1.key < n2.key ? `${n1.key}|${n2.key}` : `${n2.key}|${n1.key}`;
+              if (checkedPairs.has(pairKey)) continue;
+              checkedPairs.add(pairKey);
+
+              if (Math.abs(n1.lat - n2.lat) > 0.0005 || Math.abs(n1.lon - n2.lon) > 0.0005) continue;
+              const d = segLengthKm(n1.lat, n1.lon, n2.lat, n2.lon);
+              if (d > 0 && d <= 0.03) {
+                const alreadyLinked = n1.adj.some(e => e.to === n2.key);
+                if (!alreadyLinked) {
+                  addEdge(n1.key, [n1.lat, n1.lon], n2.key, [n2.lat, n2.lon], d, [[n1.lat, n1.lon], [n2.lat, n2.lon]]);
+                }
+              }
+            }
+          }
+        }
+      });
+
+      nodes.spatialIndex = { gridSize, buckets };
+      return nodes;
+    }
+
+    function buildFeederGraph(fdrCode, lineEntries) {
+      if (cache.feederGraphs.has(fdrCode)) {
+        return cache.feederGraphs.get(fdrCode);
+      }
+      const parts = [];
+      const source = cache.mvLinesByFeeder.get(fdrCode) || (lineEntries || []).filter(item => item.fdr === fdrCode);
+      source.forEach(item => {
+        (item.parts || []).forEach(line => parts.push(line));
+      });
+      const graph = buildGraphFromPartsList(parts);
+      cache.feederGraphs.set(fdrCode, graph);
+      return graph;
+    }
+
+    function buildHvGraph(hvLineEntries) {
+      const parts = [];
+      (hvLineEntries || cache.hvLineEntries || []).forEach(item => {
+        (item.parts || []).forEach(line => parts.push(line));
+      });
+      return buildGraphFromPartsList(parts);
+    }
+
+    function cloneGraph(nodes) {
+      const copy = new Map();
+      nodes.forEach((n, k) => {
+        copy.set(k, {
+          key: n.key,
+          lat: n.lat,
+          lon: n.lon,
+          adj: n.adj.map(e => ({ to: e.to, w: e.w, path: e.path }))
+        });
+      });
+      return copy;
+    }
+
+    function insertSnapIntoGraph(nodes, snapObj, virtualId, splitSegment = true) {
+      if (!snapObj || !snapObj.line || snapObj.line.length < 2) return null;
+      const line = snapObj.line;
+      const idx = Math.min(Math.max(snapObj.segIdx, 0), line.length - 2);
+      const a = line[idx];
+      const b = line[idx + 1];
+      const sPt = [snapObj.lat, snapObj.lon];
+
+      const ka = coordId(a[0], a[1]);
+      const kb = coordId(b[0], b[1]);
+
+      if (segLengthKm(sPt[0], sPt[1], a[0], a[1]) <= 0.015 && nodes.has(ka)) {
+        return ka;
+      }
+      if (segLengthKm(sPt[0], sPt[1], b[0], b[1]) <= 0.015 && nodes.has(kb)) {
+        return kb;
+      }
+
+      if (!nodes.has(virtualId)) {
+        nodes.set(virtualId, { key: virtualId, lat: sPt[0], lon: sPt[1], adj: [] });
+      }
+
+      if (splitSegment && nodes.has(ka) && nodes.has(kb)) {
+        nodes.get(ka).adj = nodes.get(ka).adj.filter(e => e.to !== kb);
+        nodes.get(kb).adj = nodes.get(kb).adj.filter(e => e.to !== ka);
+      }
+
+      const dA = Math.max(segLengthKm(sPt[0], sPt[1], a[0], a[1]), 0.0005);
+      const dB = Math.max(segLengthKm(sPt[0], sPt[1], b[0], b[1]), 0.0005);
+
+      if (nodes.has(ka)) {
+        nodes.get(virtualId).adj.push({ to: ka, w: dA, path: [sPt, a] });
+        nodes.get(ka).adj.push({ to: virtualId, w: dA, path: [a, sPt] });
+      }
+      if (nodes.has(kb)) {
+        nodes.get(virtualId).adj.push({ to: kb, w: dB, path: [sPt, b] });
+        nodes.get(kb).adj.push({ to: virtualId, w: dB, path: [b, sPt] });
+      }
+      return virtualId;
+    }
+
+    function nearestGraphNode(nodes, lat, lon, maxKm = 2.5) {
+      let best = null;
+      let bestDist = Infinity;
+      const degPad = (maxKm / 111.0) * 1.4;
+
+      if (nodes.spatialIndex) {
+        const { gridSize, buckets } = nodes.spatialIndex;
+        const minGx = Math.floor((lat - degPad) / gridSize);
+        const maxGx = Math.floor((lat + degPad) / gridSize);
+        const minGy = Math.floor((lon - degPad) / gridSize);
+        const maxGy = Math.floor((lon + degPad) / gridSize);
+
+        for (let gx = minGx; gx <= maxGx; gx++) {
+          for (let gy = minGy; gy <= maxGy; gy++) {
+            const cell = buckets.get(`${gx},${gy}`);
+            if (!cell) continue;
+            for (let i = 0; i < cell.length; i++) {
+              const n = cell[i];
+              if (!nodes.has(n.key)) continue;
+              const d = segLengthKm(lat, lon, n.lat, n.lon);
+              if (d < bestDist) {
+                bestDist = d;
+                best = n;
+              }
+            }
+          }
+        }
+        return best && bestDist <= maxKm ? { node: best, distKm: bestDist } : null;
+      }
+
+      nodes.forEach(n => {
+        if (Math.abs(n.lat - lat) > degPad || Math.abs(n.lon - lon) > degPad) return;
+        const d = segLengthKm(lat, lon, n.lat, n.lon);
+        if (d < bestDist) {
+          bestDist = d;
+          best = n;
+        }
+      });
+      return best && bestDist <= maxKm ? { node: best, distKm: bestDist } : null;
+    }
+
+    function computeComponentLengthKm(graph, edgeW, comp) {
+      let bKm = edgeW;
+      const seenE = new Set();
+      comp.forEach(k => {
+        const n = graph.get(k);
+        if (!n) return;
+        for (const e of n.adj) {
+          if (!comp.has(e.to)) continue;
+          const ek = [k, e.to].sort().join('|');
+          if (seenE.has(ek)) continue;
+          seenE.add(ek);
+          bKm += e.w;
+        }
+      });
+      return bKm;
+    }
+
+    function computeSourceDistances(baseGraph, fdrCode, cbPointsByFeeder) {
+      const dist = new Map();
+      const roots = [];
+      const cbList = (cbPointsByFeeder && cbPointsByFeeder[fdrCode]) || cache.cbPointsByFeeder[fdrCode] || [];
+
+      cbList.forEach(cb => {
+        const cbSnap = snapPointToFeederLines(cb[0], cb[1], fdrCode, null, 2.5);
+        const hit = cbSnap
+          ? nearestGraphNode(baseGraph, cbSnap.lat, cbSnap.lon, 0.35)
+          : nearestGraphNode(baseGraph, cb[0], cb[1], 1.2);
+        if (hit && baseGraph.has(hit.node.key) && !roots.includes(hit.node.key)) {
+          roots.push(hit.node.key);
+        }
+      });
+
+      // หากวงจรนี้ไม่มี CB ในชั้นข้อมูล ให้ใช้จุดบนสายที่ใกล้สถานีไฟฟ้า (SUBSTATION) ที่สุดเป็นต้นทาง (Source)
+      if (roots.length === 0 && Array.isArray(cache.substationMarkers) && cache.substationMarkers.length > 0) {
+        let bestSubHit = null;
+        let bestSubDist = Infinity;
+        cache.substationMarkers.forEach(sub => {
+          if (!sub || !Array.isArray(sub.latlng)) return;
+          const hit = nearestGraphNode(baseGraph, sub.latlng[0], sub.latlng[1], 5.0);
+          if (hit && hit.distKm < bestSubDist) {
+            bestSubDist = hit.distKm;
+            bestSubHit = hit.node.key;
+          }
+        });
+        if (bestSubHit) roots.push(bestSubHit);
+      }
+
+      if (roots.length === 0) return { dist, roots };
+
+      const visited = new Set();
+      const pq = [];
+      roots.forEach(rk => {
+        dist.set(rk, 0);
+        pq.push({ key: rk, d: 0 });
+      });
+
+      while (pq.length > 0) {
+        pq.sort((a, b) => a.d - b.d);
+        const cur = pq.shift();
+        if (visited.has(cur.key)) continue;
+        visited.add(cur.key);
+        const bn = baseGraph.get(cur.key);
+        if (!bn) continue;
+        for (const e of bn.adj) {
+          const nd = cur.d + e.w;
+          if (nd < (dist.get(e.to) ?? Infinity)) {
+            dist.set(e.to, nd);
+            pq.push({ key: e.to, d: nd });
+          }
+        }
+      }
+
+      return { dist, roots };
+    }
+
+    function getDownstreamScope(fdrCode, devLatLng, lineEntries, cbPointsByFeeder) {
+      if (!devLatLng) return { loadKm: 0, loadNodeKeys: new Set(), cutNodes: new Map() };
+      const [dLat, dLon] = devLatLng;
+      const maxAllowedKm = cache.feederTotalKm[fdrCode] ?? Infinity;
+
+      const baseGraph = buildFeederGraph(fdrCode, lineEntries);
+      if (baseGraph.size === 0) return { loadKm: 0, loadNodeKeys: new Set(), cutNodes: new Map() };
+
+      const { dist: sourceDist, roots: sourceRoots } = computeSourceDistances(baseGraph, fdrCode, cbPointsByFeeder);
+
+      const workGraph = cloneGraph(baseGraph);
+      const devSnap = snapPointToFeederLines(dLat, dLon, fdrCode, lineEntries, 2.5);
+      let devKey = null;
+
+      if (devSnap) {
+        devKey = insertSnapIntoGraph(workGraph, devSnap, 'DEV_VIRTUAL', true);
+      } else {
+        const hit = nearestGraphNode(workGraph, dLat, dLon, 2.5);
+        if (hit) devKey = hit.node.key;
+      }
+
+      if (!devKey || !workGraph.has(devKey)) {
+        return { loadKm: 0, loadNodeKeys: new Set(), cutNodes: workGraph };
+      }
+
+      // ระยะห่างของจุดตัดอุปกรณ์จากต้นทาง (Source/CB/Sub)
+      let devSourceDist = sourceDist.get(devKey);
+      if (typeof devSourceDist !== 'number' && devSnap) {
+        const hA = nearestGraphNode(baseGraph, devSnap.line[devSnap.segIdx][0], devSnap.line[devSnap.segIdx][1], 0.25);
+        const hB = nearestGraphNode(baseGraph, devSnap.line[devSnap.segIdx + 1][0], devSnap.line[devSnap.segIdx + 1][1], 0.25);
+        const dA = hA ? sourceDist.get(hA.node.key) : undefined;
+        const dB = hB ? sourceDist.get(hB.node.key) : undefined;
+        if (typeof dA === 'number' && typeof dB === 'number') devSourceDist = Math.min(dA, dB);
+        else if (typeof dA === 'number') devSourceDist = dA;
+        else if (typeof dB === 'number') devSourceDist = dB;
+      }
+
+      const devNode = workGraph.get(devKey);
+      const neighborEdges = devNode ? [...devNode.adj] : [];
+      workGraph.delete(devKey);
+      workGraph.forEach(n => {
+        n.adj = n.adj.filter(e => e.to !== devKey);
+      });
+
+      const loadVisited = new Set();
+      let initialArmKm = 0;
+
+      const branches = [];
+      neighborEdges.forEach(edge => {
+        const nk = edge.to;
+        if (!workGraph.has(nk)) return;
+
+        const comp = new Set([nk]);
+        const q = [nk];
+        while (q.length > 0) {
+          const cur = q.shift();
+          const cn = workGraph.get(cur);
+          if (!cn) continue;
+          for (const e of cn.adj) {
+            if (!comp.has(e.to)) {
+              comp.add(e.to);
+              q.push(e.to);
+            }
+          }
+        }
+
+        const reachesSource = sourceRoots.some(rk => comp.has(rk));
+        const branchTotalKm = computeComponentLengthKm(workGraph, edge.w, comp);
+        const nkSourceDist = sourceDist.get(nk);
+
+        branches.push({
+          nk,
+          edgeW: edge.w,
+          comp,
+          reachesSource,
+          branchTotalKm,
+          nkSourceDist
+        });
+      });
+
+      if (sourceRoots.length > 0 && typeof devSourceDist === 'number') {
+        // แขนที่ "ไม่เชื่อมกลับไปหา Source" คือฝั่ง Downstream โดยตรง
+        const pureLoadBranches = branches.filter(b => !b.reachesSource);
+        if (pureLoadBranches.length > 0) {
+          pureLoadBranches.forEach(b => {
+            initialArmKm += b.edgeW;
+            b.comp.forEach(k => loadVisited.add(k));
+          });
+        } else {
+          // กรณีมี Loop กลับไปหา Source ให้เลือกเฉพาะโหนดในแขนที่อยู่ไกลจาก Source มากกว่าจุดตัดอุปกรณ์
+          branches.forEach(b => {
+            const farNodes = new Set();
+            b.comp.forEach(k => {
+              const kd = sourceDist.get(k);
+              if (typeof kd === 'number' && kd > devSourceDist + 0.002) {
+                farNodes.add(k);
+              }
+            });
+            if (farNodes.size > 0) {
+              initialArmKm += b.edgeW;
+              farNodes.forEach(k => loadVisited.add(k));
+            }
+          });
+        }
+      } else {
+        // หากไม่มีข้อมูล Source/CB เลย ให้เลือกแขนที่สั้นกว่าฝั่งเมนหลัก (ไม่เอาทั้งวงจรเป็นค่าเริ่มต้น)
+        const sortedBranches = [...branches].sort((a, b) => a.branchTotalKm - b.branchTotalKm);
+        const chosen = sortedBranches.length > 1 ? sortedBranches[0] : sortedBranches[0];
+        if (chosen) {
+          initialArmKm += chosen.edgeW;
+          chosen.comp.forEach(k => loadVisited.add(k));
+        }
+      }
+
+      if (loadVisited.size === 0) {
+        return { loadKm: 0, loadNodeKeys: new Set(), cutNodes: workGraph };
+      }
+
+      let sumKm = initialArmKm;
+      const seenEdges = new Set();
+      loadVisited.forEach(nk => {
+        const n = workGraph.get(nk);
+        if (!n) return;
+        for (const e of n.adj) {
+          if (!loadVisited.has(e.to)) continue;
+          const ek = [nk, e.to].sort().join('|');
+          if (seenEdges.has(ek)) continue;
+          seenEdges.add(ek);
+          sumKm += e.w;
+        }
+      });
+
+      const clampedKm = Math.min(sumKm, maxAllowedKm);
+      return { loadKm: clampedKm, loadNodeKeys: loadVisited, cutNodes: workGraph };
+    }
+
+    function runDijkstraAll(nodes, startKey) {
+      const dist = new Map([[startKey, 0]]);
+      const prevEdge = new Map();
+      const visited = new Set();
+      const pq = [{ key: startKey, d: 0 }];
+
+      while (pq.length > 0) {
+        pq.sort((a, b) => a.d - b.d);
+        const { key: cur, d: curD } = pq.shift();
+        if (visited.has(cur)) continue;
+        visited.add(cur);
+
+        const n = nodes.get(cur);
+        if (!n) continue;
+        for (const e of n.adj) {
+          if (visited.has(e.to)) continue;
+          const nd = curD + e.w;
+          if (nd < (dist.get(e.to) ?? Infinity)) {
+            dist.set(e.to, nd);
+            prevEdge.set(e.to, { from: cur, path: e.path });
+            pq.push({ key: e.to, d: nd });
+          }
+        }
+      }
+      return { dist, prevEdge };
+    }
+
+    function buildCoordsFromPrev(prevEdge, endKey) {
+      const coords = [];
+      let walk = endKey;
+      const chain = [];
+      while (prevEdge.has(walk)) {
+        const step = prevEdge.get(walk);
+        chain.push(step);
+        walk = step.from;
+      }
+      chain.reverse();
+      chain.forEach(step => {
+        if (step.path && step.path.length > 0) {
+          step.path.forEach((pt, idx) => {
+            if (coords.length === 0 || idx > 0) coords.push(pt);
+          });
+        }
+      });
+      return coords;
+    }
+
+    function shortestPathKm(nodes, startKey, targetKeysSet) {
+      if (!nodes.has(startKey) || targetKeysSet.size === 0) return null;
+      const { dist, prevEdge } = runDijkstraAll(nodes, startKey);
+
+      let bestTarget = null;
+      let bestKm = Infinity;
+      targetKeysSet.forEach(tk => {
+        if (tk === startKey) return;
+        const d = dist.get(tk);
+        if (typeof d === 'number' && d < bestKm) {
+          bestKm = d;
+          bestTarget = tk;
+        }
+      });
+
+      if (!bestTarget || !Number.isFinite(bestKm)) return null;
+      return { km: bestKm, coords: buildCoordsFromPrev(prevEdge, bestTarget) };
+    }
+
+    function createDeviceSvgIcon(eqKey, strokeCol, fillCol, isTieSwitch = false) {
+      const isHv = eqKey === 'CB_115' || eqKey === 'SW_115';
+      const far = isZoomFar();
+      const size = far ? (isHv ? 14 : 11) : (isHv ? 20 : 16);
+      const anchor = size / 2;
+      const tieRing = isTieSwitch
+        ? `<circle cx="8" cy="8" r="7" fill="none" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="2,1.5"/>`
+        : '';
+      let svgInner = '';
+      if (eqKey === 'CB' || eqKey === 'CB_115') {
+        svgInner = `${tieRing}<rect x="2" y="2" width="12" height="12" fill="${fillCol}" stroke="${strokeCol}" stroke-width="${isHv ? 2.6 : 2.2}"/>`;
+      } else if (eqKey === 'SW' || eqKey === 'SW_115') {
+        svgInner = `${tieRing}<circle cx="8" cy="8" r="5.8" fill="${fillCol}" stroke="${strokeCol}" stroke-width="${isHv ? 2.6 : 2.2}"/>`;
+      } else if (eqKey === 'DF') {
+        svgInner = `${tieRing}
+          <line x1="3" y1="3" x2="13" y2="13" stroke="${strokeCol}" stroke-width="2.2"/>
+          <line x1="13" y1="3" x2="3" y2="13" stroke="${strokeCol}" stroke-width="2.2"/>
+          <circle cx="8" cy="8" r="4.5" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.8"/>
+        `;
+      } else if (eqKey === 'RC') {
+        svgInner = `${tieRing}<polygon points="8,1.5 14.5,8 8,14.5 1.5,8" fill="${fillCol}" stroke="${strokeCol}" stroke-width="2.2"/>`;
+      } else if (eqKey === 'AVR') {
+        svgInner = `${tieRing}
+          <circle cx="6.2" cy="8" r="4.2" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.8"/>
+          <circle cx="10.8" cy="8" r="4.2" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.8"/>
+        `;
+      } else if (eqKey === 'CAP') {
+        svgInner = `${tieRing}
+          <line x1="1" y1="8" x2="5.5" y2="8" stroke="#000000" stroke-width="1.8"/>
+          <line x1="5.5" y1="3" x2="5.5" y2="13" stroke="#000000" stroke-width="2.2"/>
+          <line x1="10.5" y1="3" x2="10.5" y2="13" stroke="#000000" stroke-width="2.2"/>
+          <line x1="10.5" y1="8" x2="15" y2="8" stroke="#000000" stroke-width="1.8"/>
+        `;
+      } else {
+        svgInner = `${tieRing}<polygon points="8,2 14.2,13.5 1.8,13.5" fill="${fillCol}" stroke="${strokeCol}" stroke-width="2"/>`;
+      }
+
+      return L.divIcon({
+        className: 'eq-svg-wrap',
+        iconSize: [size, size],
+        iconAnchor: [anchor, anchor],
+        html: `<svg width="${size}" height="${size}" viewBox="0 0 16 16">${svgInner}</svg>`
+      });
+    }
+
+    function attachFacilityIdLabelIfZoomed(marker, fid, subtitle = '') {
+      const cleanFid = String(fid || '').trim();
+      if (!cleanFid) return;
+      if (shouldShowFacilityLabels()) {
+        marker.bindTooltip(cleanFid, {
+          permanent: true,
+          direction: 'right',
+          offset: [8, 0],
+          className: 'facility-id-label'
+        });
+      } else {
+        const hoverText = subtitle ? `${cleanFid} (${subtitle})` : cleanFid;
+        marker.bindTooltip(hoverText, {
+          permanent: false,
+          direction: 'top',
+          sticky: true
+        });
+      }
+    }
+
+    function buildPopupHtml(eqKey, props, fdrDisplay, extraLines = [], latlng = null) {
+      const rows = [
+        `<b>ชั้นข้อมูล:</b> ${eqKey}`,
+        ...(fdrDisplay ? [`<b>วงจร:</b> ${fdrDisplay}`] : []),
+        ...extraLines
+      ];
+      const fields = [
+        'FACILITYID', 'PM_NAME', 'SUB_NAME', 'NAME', 'LOCATION',
+        'SUBTYPECODE', 'SUBTYPECOD', 'OP_VOLT', 'VOLTAGE', 'KV', 'RATEKVA', 'KVA',
+        'PHASEA_KVA', 'PHASEB_KVA', 'PHASEC_KVA', 'TOTALKVAR',
+        'PHASE', 'PHASEDESIG', 'STATUS', 'NORMALSTAT', 'FEEDERID', 'FEEDERID2', 'CIRCUIT'
+      ];
+      const seenVal = new Set();
+      fields.forEach(k => {
+        if (props[k] !== undefined && props[k] !== null && String(props[k]).trim() !== '') {
+          const cleanVal = repairMojibakeText(props[k]);
+          const dedupKey = `${k}=${cleanVal}`;
+          if (!seenVal.has(dedupKey)) {
+            seenVal.add(dedupKey);
+            rows.push(`<b>${k}:</b> ${cleanVal}`);
+          }
+        }
+      });
+      if (latlng && typeof latlng[0] === 'number' && typeof latlng[1] === 'number') {
+        rows.push(`<a class="sv-link-btn" href="${getStreetViewUrl(latlng[0], latlng[1])}" target="_blank" rel="noopener noreferrer">เปิด Street View</a>`);
+      }
+      return `<div style="font-size:11.5px; line-height:1.45; min-width:190px; max-width:290px;">${rows.join('<br/>')}</div>`;
+    }
+
+    function highlightDeviceAt(latlng, labelText = '') {
+      groups.HIGHLIGHT.clearLayers();
+      const outer = L.circleMarker(latlng, {
+        pane: 'highlightPane',
+        radius: 17,
+        color: '#facc15',
+        weight: 3.5,
+        fillColor: '#fef08a',
+        fillOpacity: 0.28
+      }).addTo(groups.HIGHLIGHT);
+
+      const inner = L.circleMarker(latlng, {
+        pane: 'highlightPane',
+        radius: 9,
+        color: '#dc2626',
+        weight: 2.5,
+        fill: false,
+        dashArray: '3,2'
+      }).addTo(groups.HIGHLIGHT);
+
+      if (labelText) {
+        outer.bindTooltip(labelText, { permanent: true, direction: 'top', offset: [0, -14] });
+      }
+      state.highlightLayer = { outer, inner };
+    }
+
+    function focusAndHighlightFacility(targetId) {
+      const target = String(targetId || '').trim().toLowerCase();
+      const resEl = document.getElementById('cmdSearchResult');
+      if (!target) {
+        resEl.textContent = 'กรุณากรอกรหัส FACILITYID ก่อนค้นหา';
+        return;
+      }
+
+      const hit = cache.facilityIndex.get(target);
+      if (hit) {
+        const { fid, eqKey, fdr, latlng } = hit;
+        let needRedraw = false;
+
+        if (eqKey === 'SUBSTATION') {
+          if (!state.showSUBSTATION) {
+            state.showSUBSTATION = true;
+            document.getElementById('chkSUBSTATION').checked = true;
+            redrawAll();
+          }
+          document.getElementById('cmdSearchInput').value = fid;
+          if (latlng) {
+            map.setView(latlng, 15);
+            highlightDeviceAt(latlng, `SUBSTATION: ${fid}`);
+          }
+          resEl.textContent = `พบสถานีไฟฟ้า ${fid} — เปิด Layer และไฮไลท์ตำแหน่งแล้ว`;
+          return;
+        }
+
+        if (eqKey === 'CB_115' || eqKey === 'SW_115') {
+          if (!state.showHV_CON) {
+            state.showHV_CON = true;
+            document.getElementById('chkHV_CON').checked = true;
+            needRedraw = true;
+          }
+          if (eqKey === 'CB_115' && !state.showCB_115) {
+            state.showCB_115 = true;
+            document.getElementById('chkCB_115').checked = true;
+            needRedraw = true;
+          }
+          if (eqKey === 'SW_115' && !state.showSW_115) {
+            state.showSW_115 = true;
+            document.getElementById('chkSW_115').checked = true;
+            needRedraw = true;
+          }
+          if (needRedraw) redrawAll();
+          document.getElementById('cmdSearchInput').value = fid;
+          if (latlng) {
+            map.setView(latlng, 16);
+            highlightDeviceAt(latlng, `${eqKey}: ${fid}`);
+          }
+          resEl.textContent = `พบ ${fid} ในชั้น ${eqKey} — เปิด Layer และไฮไลท์ตำแหน่งแล้ว`;
+          return;
+        }
+
+        if (fdr && !state.selectedFeeders.has(fdr)) {
+          state.selectedFeeders.add(fdr);
+          renderFeederList();
+          needRedraw = true;
+        }
+
+        if (!state.eqVisible[eqKey]) {
+          state.eqVisible[eqKey] = true;
+          const chk = document.querySelector(`.eqChk[data-eq="${eqKey}"]`);
+          if (chk) chk.checked = true;
+          needRedraw = true;
+        }
+
+        if (needRedraw) redrawAll();
+
+        document.getElementById('cmdSearchInput').value = fid;
+        if (latlng) {
+          map.setView(latlng, 16);
+          highlightDeviceAt(latlng, `${eqKey}: ${fid}`);
+        }
+        resEl.textContent = `พบ ${fid} ในชั้น ${eqKey} (วงจร ${fdr || '-'}) — เปิด Layer และไฮไลท์ตำแหน่งแล้ว`;
+        return;
+      }
+
+      groups.HIGHLIGHT.clearLayers();
+      resEl.textContent = `ไม่พบรหัสสั่งการ "${targetId}"`;
+    }
+
+    function getOrBuildFeederBundle(fdr) {
+      if (cache.feederBundleCache.has(fdr)) {
+        return cache.feederBundleCache.get(fdr);
+      }
+
+      const fdrLines = cache.mvLinesByFeeder.get(fdr) || [];
+      const fdrDevs = cache.devicesByFeeder.get(fdr) || createEmptyDeviceBuckets();
+      const color = getColorByFeederCode5(fdr);
+
+      const lineLayerFar = L.layerGroup();
+      const lineLayerNear = L.layerGroup();
+
+      const candidateAojs = cache.aojEntries.filter(a =>
+        a.name && fdrLines.some(item => bboxIntersects(item.bbox, a.bbox))
+      );
+
+      const aojKmByLevel = { '6': new Map(), '15': new Map(), '30': new Map(), '55': new Map() };
+      const crossedAojsByLevel = { '6': new Set(), '15': new Set(), '30': new Set(), '55': new Set() };
+
+      fdrLines.forEach(item => {
+        const midPt = (item.parts && item.parts[0] && item.parts[0][0]) || null;
+        const popupHtml = buildPopupHtml('MV_CON', item.feature.properties || {}, fdr, [
+          `<b>ความยาวสาย:</b> ${item.lenKm.toFixed(3)} กม.`
+        ], midPt);
+
+        const lFar = L.geoJSON(item.feature, {
+          pane: 'linePane',
+          filter: feat => feat && feat.geometry && (feat.geometry.type === 'LineString' || feat.geometry.type === 'MultiLineString'),
+          style: { color, weight: 2.2, opacity: 0.85 }
+        });
+        lFar.bindPopup(popupHtml);
+        lFar.addTo(lineLayerFar);
+
+        const lNear = L.geoJSON(item.feature, {
+          pane: 'linePane',
+          filter: feat => feat && feat.geometry && (feat.geometry.type === 'LineString' || feat.geometry.type === 'MultiLineString'),
+          style: { color, weight: 3.2, opacity: 0.96 }
+        });
+        lNear.bindPopup(popupHtml);
+        lNear.addTo(lineLayerNear);
+
+        if (candidateAojs.length > 0) {
+          (item.parts || []).forEach(line => {
+            for (let i = 0; i < line.length - 1; i++) {
+              const p1 = line[i];
+              const p2 = line[i + 1];
+              const midLat = (p1[0] + p2[0]) / 2;
+              const midLon = (p1[1] + p2[1]) / 2;
+              const dKm = segLengthKm(p1[0], p1[1], p2[0], p2[1]);
+              for (let j = 0; j < candidateAojs.length; j++) {
+                const a = candidateAojs[j];
+                if (pointInGeoJsonFeature(midLat, midLon, a.feature, a.bbox) ||
+                    pointInGeoJsonFeature(p1[0], p1[1], a.feature, a.bbox)) {
+                  AOJ_LEVELS.forEach(lvl => {
+                    const nm = getAojNameForLevel(a, lvl);
+                    if (!nm) return;
+                    crossedAojsByLevel[lvl].add(nm);
+                    aojKmByLevel[lvl].set(nm, (aojKmByLevel[lvl].get(nm) || 0) + dKm);
+                  });
+                }
+              }
+            }
+          });
+        }
+      });
+
+      const eqMarkerItems = { CB: [], SW: [], DF: [], RC: [], AVR: [], CAP: [], TR: [] };
+      const eqLayerGroups = {
+        CB: L.layerGroup(),
+        SW: L.layerGroup(),
+        DF: L.layerGroup(),
+        RC: L.layerGroup(),
+        AVR: L.layerGroup(),
+        CAP: L.layerGroup(),
+        TR: L.layerGroup()
+      };
+
+      EQ_KEYS.forEach(eqKey => {
+        const list = fdrDevs[eqKey] || [];
+        list.forEach(dev => {
+          if (!dev || !Array.isArray(dev.latlng) || dev.latlng.length !== 2) return;
+
+          if (!dev.scopeComputed) {
+            if (SWITCH_EQ_KEYS.has(eqKey) || eqKey === 'AVR') {
+              const scope = getDownstreamScope(fdr, dev.latlng, fdrLines, cache.cbPointsByFeeder);
+              dev.loadKm = scope.loadKm;
+              dev.loadNodeKeys = scope.loadNodeKeys;
+              dev.cutNodes = scope.cutNodes;
+            } else {
+              dev.loadKm = 0;
+              dev.loadNodeKeys = new Set();
+              dev.cutNodes = new Map();
+            }
+            dev.scopeComputed = true;
+          }
+
+          const isTieSwitch = eqKey === 'SW' && dev.fdrCodes.length >= 2;
+          const strokeCol = color;
+          let fillCol = '#000000';
+          if (SWITCH_EQ_KEYS.has(eqKey)) {
+            const devState = getDeviceStateLabel(eqKey, dev.props);
+            fillCol = devState === 'OPEN' ? '#ffffff' : '#000000';
+          }
+
+          const extra = [];
+          if (eqKey === 'SW' || eqKey === 'DF') {
+            const subCode = getSubtypeNum(dev.props);
+            const stName = SW_SUBTYPE_NAMES[subCode] || (eqKey === 'DF' ? 'Dropout Fuse (DF)' : `Switch (Subtype ${subCode})`);
+            extra.push(`<b>ชนิดอุปกรณ์:</b> ${stName}`);
+            if (isTieSwitch) {
+              extra.push(`<b>สถานะอุปกรณ์:</b> Switch เชื่อมโยง (${dev.fdrCodes.join(' ↔ ')})`);
+            }
+          }
+          if (SWITCH_EQ_KEYS.has(eqKey)) {
+            const devState = getDeviceStateLabel(eqKey, dev.props);
+            extra.push(`<b>สถานะสวิตช์:</b> ${devState}`);
+            extra.push(`<b>ระยะสายด้าน LOAD:</b> ${dev.loadKm.toFixed(2)} กม.`);
+          }
+          if (eqKey === 'TR') {
+            extra.push(`<b>เฟสหม้อแปลง:</b> ${parseTransformerPhase(dev.props)}`);
+          }
+
+          const fdrDisplay = isTieSwitch ? `${dev.fdrCodes[0]} และ ${dev.fdrCodes[1]}` : fdr;
+          const fid = String(dev.props.FACILITYID || '').trim();
+          const svgIcon = createDeviceSvgIcon(eqKey, strokeCol, fillCol, isTieSwitch);
+          if (!svgIcon) return;
+
+          const marker = L.marker(dev.latlng, {
+            pane: 'devicePane',
+            icon: svgIcon
+          });
+          marker.bindPopup(buildPopupHtml(eqKey, dev.props, fdrDisplay, extra, dev.latlng));
+          marker.addTo(eqLayerGroups[eqKey]);
+
+          eqMarkerItems[eqKey].push({
+            marker,
+            eqKey,
+            strokeCol,
+            fillCol,
+            isTieSwitch,
+            fid,
+            fdrDisplay
+          });
+        });
+      });
+
+      const allTr = fdrDevs.TR || [];
+      const trSummary = summarizeTransformers(allTr);
+      const allProps = [
+        ...(fdrDevs.CB || []).map(x => x.props),
+        ...(fdrDevs.RC || []).map(x => x.props),
+        ...(fdrDevs.SW || []).map(x => x.props),
+        ...(fdrDevs.DF || []).map(x => x.props),
+        ...(fdrDevs.AVR || []).map(x => x.props),
+        ...(fdrDevs.CAP || []).map(x => x.props),
+        ...allTr.map(x => x.props)
+      ];
+      const importantPlaces = findImportantPlaces(allProps);
+
+      const aojTextByLevel = {};
+      AOJ_LEVELS.forEach(lvl => {
+        const namesSorted = Array.from(aojKmByLevel[lvl].keys()).sort(compareFeederCode);
+        aojTextByLevel[lvl] = namesSorted.length === 0
+          ? '-'
+          : namesSorted.map(n => `${n} (${(aojKmByLevel[lvl].get(n) || 0).toFixed(2)} กม.)`).join(', ');
+      });
+
+      const rcSummaries = (fdrDevs.RC || []).map(rc => {
+        const downstreamTr = getDownstreamTransformers(rc, allTr);
+        const subTrSum = summarizeTransformers(downstreamTr);
+        const subAojTextByLevel = computeDownstreamAojTextByLevel(rc, fdrLines, candidateAojs);
+        return { dev: rc, trSum: subTrSum, aojTextByLevel: subAojTextByLevel };
+      });
+
+      const avrSummaries = (fdrDevs.AVR || []).map(avr => {
+        const downstreamTr = getDownstreamTransformers(avr, allTr);
+        const subTrSum = summarizeTransformers(downstreamTr);
+        const subAojTextByLevel = computeDownstreamAojTextByLevel(avr, fdrLines, candidateAojs);
+        return { dev: avr, trSum: subTrSum, aojTextByLevel: subAojTextByLevel };
+      });
+
+      let topSw = null;
+      (fdrDevs.SW || []).forEach(sw => {
+        if (!topSw || (sw.loadKm || 0) > (topSw.dev.loadKm || 0)) {
+          const downstreamTr = getDownstreamTransformers(sw, allTr);
+          const subTrSum = summarizeTransformers(downstreamTr);
+          const subAojTextByLevel = computeDownstreamAojTextByLevel(sw, fdrLines, candidateAojs);
+          topSw = { dev: sw, trSum: subTrSum, aojTextByLevel: subAojTextByLevel };
+        }
+      });
+
+      const bundle = {
+        fdr,
+        totalKm: cache.feederTotalKm[fdr] || 0,
+        lineLayerFar,
+        lineLayerNear,
+        activeLineMode: null,
+        crossedAojsByLevel,
+        aojTextByLevel,
+        importantPlaces,
+        trSummary,
+        rcSummaries,
+        avrSummaries,
+        topSw,
+        devices: fdrDevs,
+        eqMarkerItems,
+        eqLayerGroups,
+        lastMarkerFar: null,
+        lastMarkerLabels: null
+      };
+
+      cache.feederBundleCache.set(fdr, bundle);
+      return bundle;
+    }
+
+    function computeDownstreamAojTextByLevel(devItem, fdrLines, candidateAojs) {
+      const empty = { '6': '-', '15': '-', '30': '-', '55': '-' };
+      if (!devItem || !devItem.loadNodeKeys || devItem.loadNodeKeys.size === 0 || !devItem.cutNodes || candidateAojs.length === 0) {
+        return empty;
+      }
+      const aojKmByLevel = { '6': new Map(), '15': new Map(), '30': new Map(), '55': new Map() };
+      fdrLines.forEach(item => {
+        const parts = item.parts || [];
+        let belongsToLoad = false;
+        for (let p = 0; p < parts.length && !belongsToLoad; p++) {
+          const line = parts[p];
+          for (let i = 0; i < line.length; i++) {
+            const h = nearestGraphNode(devItem.cutNodes, line[i][0], line[i][1], 2.5);
+            if (h && devItem.loadNodeKeys.has(h.node.key)) {
+              belongsToLoad = true;
+              break;
+            }
+          }
+        }
+        if (!belongsToLoad) return;
+
+        parts.forEach(line => {
+          for (let i = 0; i < line.length - 1; i++) {
+            const p1 = line[i];
+            const p2 = line[i + 1];
+            const midLat = (p1[0] + p2[0]) / 2;
+            const midLon = (p1[1] + p2[1]) / 2;
+            const dKm = segLengthKm(p1[0], p1[1], p2[0], p2[1]);
+            for (let j = 0; j < candidateAojs.length; j++) {
+              const a = candidateAojs[j];
+              if (pointInGeoJsonFeature(midLat, midLon, a.feature, a.bbox) ||
+                  pointInGeoJsonFeature(p1[0], p1[1], a.feature, a.bbox)) {
+                AOJ_LEVELS.forEach(lvl => {
+                  const nm = getAojNameForLevel(a, lvl);
+                  if (!nm) return;
+                  aojKmByLevel[lvl].set(nm, (aojKmByLevel[lvl].get(nm) || 0) + dKm);
+                });
+              }
+            }
+          }
+        });
+      });
+
+      const out = {};
+      AOJ_LEVELS.forEach(lvl => {
+        const names = Array.from(aojKmByLevel[lvl].keys()).sort(compareFeederCode);
+        out[lvl] = names.length === 0
+          ? '-'
+          : names.map(n => `${n} (${(aojKmByLevel[lvl].get(n) || 0).toFixed(2)} กม.)`).join(', ');
+      });
+      return out;
+    }
+
+    function updateBundleMarkerVisuals(bundle, far, showLbl) {
+      if (bundle.lastMarkerFar === far && bundle.lastMarkerLabels === showLbl) return;
+      bundle.lastMarkerFar = far;
+      bundle.lastMarkerLabels = showLbl;
+
+      EQ_KEYS.forEach(eqKey => {
+        const items = bundle.eqMarkerItems[eqKey] || [];
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          it.marker.setIcon(createDeviceSvgIcon(it.eqKey, it.strokeCol, it.fillCol, it.isTieSwitch));
+          it.marker.unbindTooltip();
+          attachFacilityIdLabelIfZoomed(it.marker, it.fid, it.fdrDisplay);
+        }
+      });
+    }
+
+    function syncHvLayers(far, showLbl) {
+      if (!state.showHV_CON) {
+        if (groups.HV_LINE.hasLayer(cache.hvLayerGroup)) {
+          groups.HV_LINE.removeLayer(cache.hvLayerGroup);
+        }
+      } else {
+        if (cache.hvRenderedFar !== far) {
+          cache.hvLayerGroup.clearLayers();
+          cache.hvLineEntries.forEach(item => {
+            const midPt = (item.parts && item.parts[0] && item.parts[0][0]) || null;
+            const hvLayer = L.geoJSON(item.feature, {
+              pane: 'hvLinePane',
+              filter: feat => feat && feat.geometry && (feat.geometry.type === 'LineString' || feat.geometry.type === 'MultiLineString'),
+              style: {
+                color: HV_COLOR,
+                weight: far ? 2.5 : 4.0,
+                opacity: far ? 0.72 : 0.95
+              }
+            });
+            hvLayer.bindPopup(buildPopupHtml('HV_CON (115 kV)', item.feature.properties || {}, '', [
+              `<b>ความยาวช่วงสาย:</b> ${item.lenKm.toFixed(3)} กม.`
+            ], midPt));
+            hvLayer.addTo(cache.hvLayerGroup);
+          });
+          cache.hvRenderedFar = far;
+        }
+        if (!groups.HV_LINE.hasLayer(cache.hvLayerGroup)) {
+          groups.HV_LINE.addLayer(cache.hvLayerGroup);
+        }
+      }
+
+      const hvShown = state.showHV_CON ? cache.hvTotalFeatures : 0;
+      document.getElementById('cnt_HV_CON').textContent = `${hvShown}/${cache.hvTotalFeatures}`;
+
+      HV_EQ_KEYS.forEach(eqKey => {
+        const isVisible = eqKey === 'CB_115' ? state.showCB_115 : state.showSW_115;
+        const targetGroup = groups[eqKey];
+        const cachedGroup = cache.hv115LayerGroups[eqKey];
+
+        if (!isVisible) {
+          if (targetGroup.hasLayer(cachedGroup)) targetGroup.removeLayer(cachedGroup);
+          return;
+        }
+
+        const stateKey = `${far}_${showLbl}`;
+        if (cache.hv115RenderedState[eqKey] !== stateKey) {
+          cachedGroup.clearLayers();
+          cache.hv115Markers[eqKey].forEach(item => {
+            const fid = String(item.props.FACILITYID || item.props.NAME || '').trim();
+            const devState = getDeviceStateLabel(eqKey, item.props);
+            const fillCol = devState === 'OPEN' ? '#ffffff' : HV_DEVICE_COLOR;
+            const marker = L.marker(item.latlng, {
+              pane: 'devicePane',
+              icon: createDeviceSvgIcon(eqKey, HV_DEVICE_STROKE, fillCol, false)
+            });
+            marker.bindPopup(buildPopupHtml(eqKey, item.props, '', [
+              `<b>สถานะสวิตช์ (NORMALSTAT):</b> ${devState}`
+            ], item.latlng));
+            attachFacilityIdLabelIfZoomed(marker, fid, eqKey);
+            marker.addTo(cachedGroup);
+          });
+          cache.hv115RenderedState[eqKey] = stateKey;
+        }
+
+        if (!targetGroup.hasLayer(cachedGroup)) {
+          targetGroup.addLayer(cachedGroup);
+        }
+      });
+    }
+
+    function syncAojLayers(far) {
+      updateAojControlsUi();
+
+      AOJ_LEVELS.forEach(lvl => {
+        const mapGroup = groups[`AOJ_${lvl}`];
+        const cachedGroup = cache.aojLayerGroups[lvl];
+        const isVisible = Boolean(state.aojVisible[lvl]);
+
+        if (!isVisible) {
+          if (mapGroup.hasLayer(cachedGroup)) {
+            mapGroup.removeLayer(cachedGroup);
+          }
+          return;
+        }
+
+        const renderKey = `${lvl}_${far}`;
+        if (cache.aojRenderedKey[lvl] !== renderKey) {
+          // ลบ registry เดิมของระดับนี้ก่อนสร้างใหม่
+          for (const [k, v] of Array.from(cache.aojHighlightRegistry.entries())) {
+            if (v && v.lvl === lvl) cache.aojHighlightRegistry.delete(k);
+          }
+          cachedGroup.clearLayers();
+          const areas = cache.aojByLevel[lvl] || [];
+          const st = AOJ_LEVEL_STYLES[lvl];
+          const baseWeight = lvl === '6'
+            ? (far ? 3.0 : 3.8)
+            : (far ? 2.2 : 2.9);
+          const baseOpacity = far ? 0.88 : 0.96;
+
+          areas.forEach((a, idx) => {
+            const uid = `aoj_${lvl}_${idx}_${a.key}`;
+            const areaStyle = getAojStyleForArea(a, lvl, idx);
+            const geoLayer = L.geoJSON(a.featureCollection, {
+              pane: `aojPane${lvl}`,
+              style: {
+                color: areaStyle.color,
+                weight: baseWeight,
+                opacity: baseOpacity,
+                fillColor: areaStyle.fillColor,
+                fillOpacity: areaStyle.fillOpacity,
+                dashArray: areaStyle.dashArray
+              }
+            });
+
+            geoLayer.on('mouseover', () => setAojHighlight(uid, true));
+            geoLayer.on('mouseout', () => setAojHighlight(uid, false));
+
+            const codeDisplay = [a.code, a.jcode].filter(Boolean).join(' / ') || '-';
+            const subListHtml = a.subCount > 1
+              ? `<br/><b>หน่วยย่อยในสังกัด (${a.subNames.length}):</b> ${a.subNames.join(', ')}`
+              : '';
+            const popupHtml = `
+              <div style="font-size:11.5px; line-height:1.45;">
+                <b>ระดับขอบเขต:</b> ${st.label}<br/>
+                <b>ชื่อพื้นที่:</b> ${a.name}<br/>
+                <b>รหัส PEA_CODE:</b> ${codeDisplay}${subListHtml}
+              </div>
+            `;
+            geoLayer.bindPopup(popupHtml);
+            geoLayer.addTo(cachedGroup);
+
+            let tooltipEl = null;
+            if (a.name && a.center) {
+              const tt = L.tooltip({
+                permanent: true,
+                interactive: true,
+                direction: 'center',
+                offset: st.tagOffset,
+                className: st.tagClass
+              })
+                .setLatLng(a.center)
+                .setContent(a.name);
+
+              tt.on('add', () => {
+                tooltipEl = tt.getElement();
+                if (!tooltipEl) return;
+                tooltipEl.style.setProperty('--aoj-accent', areaStyle.color || '#2563eb');
+                if (areaStyle.tagBg) {
+                  tooltipEl.style.background = areaStyle.tagBg;
+                }
+                tooltipEl.addEventListener('mouseenter', () => setAojHighlight(uid, true));
+                tooltipEl.addEventListener('mouseleave', () => setAojHighlight(uid, false));
+                tooltipEl.addEventListener('click', ev => {
+                  ev.stopPropagation();
+                  geoLayer.openPopup(a.center);
+                });
+                const reg = cache.aojHighlightRegistry.get(uid);
+                if (reg) {
+                  reg.tooltipEl = tooltipEl;
+                  if (reg.isCrossed) {
+                    tooltipEl.classList.add('aoj-tag-crossed');
+                  }
+                }
+              });
+
+              tt.addTo(cachedGroup);
+            }
+
+            cache.aojHighlightRegistry.set(uid, {
+              lvl,
+              areaName: a.name,
+              isCrossed: false,
+              geoLayers: [geoLayer],
+              tooltipEl,
+              baseColor: areaStyle.color,
+              baseFillColor: areaStyle.fillColor,
+              baseDashArray: areaStyle.dashArray,
+              tagBg: areaStyle.tagBg,
+              baseWeight,
+              baseOpacity,
+              baseFillOpacity: areaStyle.fillOpacity,
+              hoverFillOpacity: areaStyle.hoverFillOpacity
+            });
+          });
+
+          cache.aojRenderedKey[lvl] = renderKey;
+        }
+
+        if (!mapGroup.hasLayer(cachedGroup)) {
+          mapGroup.addLayer(cachedGroup);
+        }
+      });
+    }
+
+    function syncSubstationLayers() {
+      const targetGroup = groups.SUBSTATION;
+      const cachedGroup = cache.substationLayerGroup;
+      document.getElementById('cnt_SUBSTATION').textContent = String(cache.substationMarkers.length);
+
+      if (!state.showSUBSTATION) {
+        if (targetGroup.hasLayer(cachedGroup)) targetGroup.removeLayer(cachedGroup);
+        return;
+      }
+
+      if (cache.substationRenderedState !== 'rendered') {
+        cachedGroup.clearLayers();
+        cache.substationMarkers.forEach(item => {
+          const codeText = (item.abbrText || 'SUB').trim();
+          const marker = L.circleMarker(item.latlng, {
+            pane: 'devicePane',
+            radius: 7,
+            fillColor: '#6d28d9',
+            color: '#ffffff',
+            weight: 2,
+            opacity: 1,
+            fillOpacity: 0.95
+          });
+          marker.bindTooltip(codeText, {
+            permanent: true,
+            direction: 'right',
+            offset: [8, 0],
+            className: 'sub-tooltip'
+          });
+          const popupParts = [`<strong>${codeText}</strong>${item.labelText && item.labelText !== codeText ? ` — ${item.labelText}` : ''}`];
+          const descVal = repairMojibakeText(item.props.DESCRIPTION ?? item.props.description ?? '').trim();
+          if (descVal) {
+            popupParts.push(`รายละเอียด: ${descVal}`);
+          }
+          popupParts.push(`พิกัด: ${item.latlng[0].toFixed(6)}, ${item.latlng[1].toFixed(6)}`);
+          popupParts.push(`<a class="sv-link-btn" href="${getStreetViewUrl(item.latlng[0], item.latlng[1])}" target="_blank" rel="noopener noreferrer">เปิด Street View</a>`);
+          marker.bindPopup(`<div style="font-size:13px; line-height:1.5;">${popupParts.join('<br/>')}</div>`);
+          marker.addTo(cachedGroup);
+        });
+        cache.substationRenderedState = 'rendered';
+      }
+
+      if (!targetGroup.hasLayer(cachedGroup)) {
+        targetGroup.addLayer(cachedGroup);
+      }
+    }
+
+    function redrawAll() {
+      const far = isZoomFar();
+      const showLbl = shouldShowFacilityLabels();
+      state.lastZoomFar = far;
+      state.lastShowLabels = showLbl;
+
+      for (const fdr of Array.from(cache.activeFeedersOnMap)) {
+        if (!state.selectedFeeders.has(fdr)) {
+          const bundle = cache.feederBundleCache.get(fdr);
+          if (bundle) {
+            groups.LINE.removeLayer(bundle.lineLayerFar);
+            groups.LINE.removeLayer(bundle.lineLayerNear);
+            bundle.activeLineMode = null;
+            EQ_KEYS.forEach(k => groups[k].removeLayer(bundle.eqLayerGroups[k]));
+          }
+          cache.activeFeedersOnMap.delete(fdr);
+        }
+      }
+
+      const activeBundles = [];
+      const activeLineEntries = [];
+      const eqCounts = createEmptyEqCounts();
+
+      state.selectedFeeders.forEach(fdr => {
+        const bundle = getOrBuildFeederBundle(fdr);
+        activeBundles.push(bundle);
+        cache.activeFeedersOnMap.add(fdr);
+
+        const fdrLines = cache.mvLinesByFeeder.get(fdr) || [];
+        for (let i = 0; i < fdrLines.length; i++) activeLineEntries.push(fdrLines[i]);
+
+        const desiredMode = far ? 'far' : 'near';
+        if (bundle.activeLineMode !== desiredMode) {
+          if (far) {
+            groups.LINE.removeLayer(bundle.lineLayerNear);
+            groups.LINE.addLayer(bundle.lineLayerFar);
+          } else {
+            groups.LINE.removeLayer(bundle.lineLayerFar);
+            groups.LINE.addLayer(bundle.lineLayerNear);
+          }
+          bundle.activeLineMode = desiredMode;
+        }
+
+        updateBundleMarkerVisuals(bundle, far, showLbl);
+
+        EQ_KEYS.forEach(k => {
+          const cnt = (bundle.devices[k] || []).length;
+          eqCounts[k] += cnt;
+          const grp = bundle.eqLayerGroups[k];
+          if (state.eqVisible[k]) {
+            if (!groups[k].hasLayer(grp)) groups[k].addLayer(grp);
+          } else {
+            if (groups[k].hasLayer(grp)) groups[k].removeLayer(grp);
+          }
+        });
+      });
+
+      state.lastLineEntries = activeLineEntries;
+
+      const combinedCrossedAojs = { '6': new Set(), '15': new Set(), '30': new Set(), '55': new Set() };
+      activeBundles.forEach(b => {
+        if (!b.crossedAojsByLevel) return;
+        AOJ_LEVELS.forEach(lvl => {
+          (b.crossedAojsByLevel[lvl] || new Set()).forEach(nm => combinedCrossedAojs[lvl].add(nm));
+        });
+      });
+
+      syncAojLayers(far);
+      updateAojCrossedHighlights(combinedCrossedAojs);
+      syncHvLayers(far, showLbl);
+      syncSubstationLayers();
+
+      EQ_KEYS.forEach(k => {
+        const el = document.getElementById(`cnt_${k}`);
+        if (el) el.textContent = String(eqCounts[k] || 0);
+      });
+
+      renderNetworkSummary(activeBundles);
+    }
+
+    function getDownstreamTransformers(devItem, trList) {
+      if (!devItem || !devItem.loadNodeKeys || devItem.loadNodeKeys.size === 0 || !devItem.cutNodes) {
+        return [];
+      }
+      return trList.filter(tr => {
+        const hit = nearestGraphNode(devItem.cutNodes, tr.latlng[0], tr.latlng[1], 0.35);
+        return hit && devItem.loadNodeKeys.has(hit.node.key);
+      });
+    }
+
+    function summarizeTransformers(trItems) {
+      const counts = { ABC: 0, AB: 0, AC: 0, BC: 0, A: 0, B: 0, C: 0, OTHER: 0 };
+      let totalKva = 0;
+      let kvaA = 0, kvaB = 0, kvaC = 0;
+      trItems.forEach(tr => {
+        const ph = parseTransformerPhase(tr.props);
+        counts[ph] = (counts[ph] || 0) + 1;
+        totalKva += getTransformerKva(tr.props);
+        const phKva = getTransformerPhaseKva(tr.props);
+        kvaA += phKva.a;
+        kvaB += phKva.b;
+        kvaC += phKva.c;
+      });
+      return { total: trItems.length, counts, totalKva, kvaA, kvaB, kvaC };
+    }
+
+    function findImportantPlaces(propsList) {
+      const found = [];
+      const seen = new Set();
+      propsList.forEach(p => {
+        const candidates = [p.LOCATION, p.SUB_NAME, p.NAME, p.REMARK];
+        candidates.forEach(val => {
+          const s = repairMojibakeText(val);
+          if (!s || isGarbledText(s) || seen.has(s) || s.length < 4 || s.length > 65) return;
+          if (IMPORTANT_PLACE_KEYWORDS.some(kw => s.includes(kw))) {
+            seen.add(s);
+            found.push(s);
+          }
+        });
+      });
+      return found.slice(0, 6);
+    }
+
+    function renderEqLinkHtml(fid, eqKey) {
+      const clean = String(fid || '').trim();
+      if (!clean || clean === '(ไม่ระบุรหัส)') return clean || '(ไม่ระบุรหัส)';
+      return `<span class="eq-click-link" data-fid="${clean}" data-eq="${eqKey}">${clean}</span>`;
+    }
+
+    function computePhaseUnbalancePct(kvaA, kvaB, kvaC) {
+      const a = Number(kvaA) || 0;
+      const b = Number(kvaB) || 0;
+      const c = Number(kvaC) || 0;
+      const total = a + b + c;
+      if (total <= 0) return 0;
+      const avg = total / 3;
+      const maxDev = Math.max(Math.abs(a - avg), Math.abs(b - avg), Math.abs(c - avg));
+      return (maxDev / avg) * 100;
+    }
+
+    function renderUnbalanceAlertHtml(sortedFeeders) {
+      const flagged = [];
+      sortedFeeders.forEach(b => {
+        const trSum = b.trSummary || { totalKva: 0, kvaA: 0, kvaB: 0, kvaC: 0 };
+        const unbalancePct = computePhaseUnbalancePct(trSum.kvaA, trSum.kvaB, trSum.kvaC);
+        if (unbalancePct > 10) {
+          flagged.push({
+            fdr: b.fdr,
+            unbalancePct,
+            totalKva: trSum.totalKva || 0
+          });
+        }
+      });
+
+      flagged.sort((a, b) => b.unbalancePct - a.unbalancePct);
+
+      if (flagged.length === 0) {
+        return `
+          <div class="sum-group" style="margin-top:6px; padding-top:6px; border-top:1px dashed #cbd5e1;">
+            <div class="sum-group-title" style="color:#0f766e;">%Unbalance หม้อแปลงรายวงจร (&gt; 10%)</div>
+            <div class="muted">ไม่พบวงจรที่มี %Unbalance จาก kVA เฟส A/B/C เกิน 10%</div>
+          </div>
+        `;
+      }
+
+      const rowsHtml = flagged.map(item => `
+        <tr>
+          <td style="padding:3px 6px; border-bottom:1px solid #fee2e2; font-weight:700;">${item.fdr}</td>
+          <td style="padding:3px 6px; border-bottom:1px solid #fee2e2; text-align:right; color:#b91c1c; font-weight:700;">${item.unbalancePct.toFixed(2)}%</td>
+          <td style="padding:3px 6px; border-bottom:1px solid #fee2e2; text-align:right;">${item.totalKva.toLocaleString(undefined, { maximumFractionDigits: 1 })} kVA</td>
+        </tr>
+      `).join('');
+
+      return `
+        <div class="sum-group" style="margin-top:6px; padding:6px 8px; border-radius:8px; background:#fef2f2; border:1px solid #fecaca;">
+          <div class="sum-group-title" style="color:#991b1b; margin-bottom:4px;">วงจรที่ %Unbalance เฟส A/B/C &gt; 10% (${flagged.length} วงจร)</div>
+          <table style="width:100%; border-collapse:collapse; font-size:11px;">
+            <thead>
+              <tr style="border-bottom:1px solid #fca5a5; color:#7f1d1d;">
+                <th style="text-align:left; padding:2px 6px;">วงจร</th>
+                <th style="text-align:right; padding:2px 6px;">%Unbalance</th>
+                <th style="text-align:right; padding:2px 6px;">kVA รวม</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderNetworkSummary(activeBundles) {
+      const box = document.getElementById('summaryBar');
+      const sortedFeeders = [...activeBundles].sort((a, b) => compareFeederCode(a.fdr, b.fdr));
+      const summaryAojLvl = getActiveSummaryAojLevel();
+
+      const hvSummaryHtml = state.showHV_CON
+        ? `<div class="muted" style="margin-bottom:4px; color:#0f172a;">• เปิดสายส่ง 115 kV: รวม ${cache.totalHvKm.toFixed(2)} กม. (CB_115: ${cache.hv115Markers.CB_115.length}, SW_115: ${cache.hv115Markers.SW_115.length})</div>`
+        : '';
+
+      if (sortedFeeders.length === 0) {
+        box.innerHTML = `
+          <div class="title" style="margin-bottom:4px;">สรุปข้อมูลโครงข่าย</div>
+          ${hvSummaryHtml}
+          <div class="muted">ยังไม่ได้เลือกวงจร 5 หลัก กรุณาเลือกสถานีหรือวงจรด้านบนเพื่อดูรายละเอียด</div>
+        `;
+        return;
+      }
+
+      let totalAllKm = 0;
+      const allCrossedAojs = new Set();
+      sortedFeeders.forEach(b => {
+        totalAllKm += b.totalKm || 0;
+        const setForLvl = (b.crossedAojsByLevel && b.crossedAojsByLevel[summaryAojLvl]) || new Set();
+        setForLvl.forEach(a => allCrossedAojs.add(a));
+      });
+
+      const aojListSorted = Array.from(allCrossedAojs).sort(compareFeederCode);
+
+      const blocksHtml = sortedFeeders.map(b => {
+        const { fdr, totalKm, aojTextByLevel, importantPlaces, trSummary, rcSummaries, avrSummaries, topSw } = b;
+        const aojText = (aojTextByLevel && aojTextByLevel[summaryAojLvl]) || '-';
+        const trSum = trSummary;
+        const placeText = importantPlaces.length > 0 ? importantPlaces.join(', ') : '-';
+
+        let rcHtml = '';
+        if (rcSummaries.length === 0) {
+          rcHtml = `<div class="sum-detail">• <b>RC:</b> ไม่มีอุปกรณ์ RC ในวงจรนี้</div>`;
+        } else {
+          rcHtml = rcSummaries.map(item => {
+            const rc = item.dev;
+            const fid = rc.props.FACILITYID || '(ไม่ระบุรหัส)';
+            const subTrSum = item.trSum;
+            const subAojText = (item.aojTextByLevel && item.aojTextByLevel[summaryAojLvl]) || '-';
+            return `
+              <div class="sum-detail">
+                • <b>RC ${renderEqLinkHtml(fid, 'RC')}:</b> ระยะสายด้าน LOAD <b>${(rc.loadKm || 0).toFixed(2)} กม.</b> |
+                หม้อแปลงด้าน LOAD: รวม <b>${subTrSum.total}</b> ลูก (<b>${subTrSum.totalKva.toLocaleString()} kVA</b> | เฟส A: ${subTrSum.kvaA.toLocaleString(undefined, { maximumFractionDigits: 1 })}, B: ${subTrSum.kvaB.toLocaleString(undefined, { maximumFractionDigits: 1 })}, C: ${subTrSum.kvaC.toLocaleString(undefined, { maximumFractionDigits: 1 })} kVA)
+                [ABC: ${subTrSum.counts.ABC}, AB: ${subTrSum.counts.AB}, AC: ${subTrSum.counts.AC}, BC: ${subTrSum.counts.BC}, A: ${subTrSum.counts.A}, B: ${subTrSum.counts.B}, C: ${subTrSum.counts.C}]<br/>
+                &nbsp;&nbsp;↳ เขตการไฟฟ้าด้าน LOAD (${summaryAojLvl} AREA): ${subAojText}
+              </div>
+            `;
+          }).join('');
+        }
+
+        let avrHtml = '';
+        if (avrSummaries.length === 0) {
+          avrHtml = `<div class="sum-detail">• <b>AVR:</b> ไม่มีอุปกรณ์ AVR ในวงจรนี้</div>`;
+        } else {
+          avrHtml = avrSummaries.map(item => {
+            const avr = item.dev;
+            const fid = avr.props.FACILITYID || '(ไม่ระบุรหัส)';
+            const subTrSum = item.trSum;
+            const subAojText = (item.aojTextByLevel && item.aojTextByLevel[summaryAojLvl]) || '-';
+            return `
+              <div class="sum-detail">
+                • <b>AVR ${renderEqLinkHtml(fid, 'AVR')}:</b> ระยะสายด้าน LOAD <b>${(avr.loadKm || 0).toFixed(2)} กม.</b> |
+                หม้อแปลงด้าน LOAD: รวม <b>${subTrSum.total}</b> ลูก (<b>${subTrSum.totalKva.toLocaleString()} kVA</b> | เฟส A: ${subTrSum.kvaA.toLocaleString(undefined, { maximumFractionDigits: 1 })}, B: ${subTrSum.kvaB.toLocaleString(undefined, { maximumFractionDigits: 1 })}, C: ${subTrSum.kvaC.toLocaleString(undefined, { maximumFractionDigits: 1 })} kVA)
+                [ABC: ${subTrSum.counts.ABC}, AB: ${subTrSum.counts.AB}, AC: ${subTrSum.counts.AC}, BC: ${subTrSum.counts.BC}, A: ${subTrSum.counts.A}, B: ${subTrSum.counts.B}, C: ${subTrSum.counts.C}]<br/>
+                &nbsp;&nbsp;↳ เขตการไฟฟ้าด้าน LOAD (${summaryAojLvl} AREA): ${subAojText}
+              </div>
+            `;
+          }).join('');
+        }
+
+        let swHtml = '';
+        if (!topSw) {
+          swHtml = `<div class="sum-detail">• <b>SW:</b> ไม่มีอุปกรณ์ SW ในวงจรนี้</div>`;
+        } else {
+          const sw = topSw.dev;
+          const fid = sw.props.FACILITYID || '(ไม่ระบุรหัส)';
+          const subTrSum = topSw.trSum;
+          const subAojText = (topSw.aojTextByLevel && topSw.aojTextByLevel[summaryAojLvl]) || '-';
+          swHtml = `
+            <div class="sum-detail">
+              • <b>SW (ด้าน LOAD มากสุด) ${renderEqLinkHtml(fid, 'SW')}:</b> ระยะสายด้าน LOAD <b>${(sw.loadKm || 0).toFixed(2)} กม.</b> |
+              หม้อแปลงด้าน LOAD: รวม <b>${subTrSum.total}</b> ลูก (<b>${subTrSum.totalKva.toLocaleString()} kVA</b> | เฟส A: ${subTrSum.kvaA.toLocaleString(undefined, { maximumFractionDigits: 1 })}, B: ${subTrSum.kvaB.toLocaleString(undefined, { maximumFractionDigits: 1 })}, C: ${subTrSum.kvaC.toLocaleString(undefined, { maximumFractionDigits: 1 })} kVA)
+              [ABC: ${subTrSum.counts.ABC}, AB: ${subTrSum.counts.AB}, AC: ${subTrSum.counts.AC}, BC: ${subTrSum.counts.BC}, A: ${subTrSum.counts.A}, B: ${subTrSum.counts.B}, C: ${subTrSum.counts.C}]<br/>
+              &nbsp;&nbsp;↳ เขตการไฟฟ้าด้าน LOAD (${summaryAojLvl} AREA): ${subAojText}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="sum-cmd">
+            <div class="sum-cmd-title">วงจร ${fdr} (รวม ${totalKm.toFixed(2)} กม.)</div>
+            <div class="sum-detail">• <b>เขตการไฟฟ้าที่พาดผ่าน (${summaryAojLvl} AREA):</b> ${aojText}</div>
+            <div class="sum-detail">• <b>สถานที่สำคัญใกล้เคียง:</b> ${placeText}</div>
+            <div class="sum-detail">
+              • <b>หม้อแปลงทั้งวงจร:</b> รวม <b>${trSum.total}</b> ลูก (<b>${trSum.totalKva.toLocaleString()} kVA</b> | เฟส A: ${trSum.kvaA.toLocaleString(undefined, { maximumFractionDigits: 1 })}, B: ${trSum.kvaB.toLocaleString(undefined, { maximumFractionDigits: 1 })}, C: ${trSum.kvaC.toLocaleString(undefined, { maximumFractionDigits: 1 })} kVA)<br/>
+              &nbsp;&nbsp;↳ แยกตามเฟส: 3 เฟส (ABC)=${trSum.counts.ABC}, 2 เฟส (AB=${trSum.counts.AB}, AC=${trSum.counts.AC}, BC=${trSum.counts.BC}), 1 เฟส (A=${trSum.counts.A}, B=${trSum.counts.B}, C=${trSum.counts.C})
+            </div>
+            ${rcHtml}
+            ${avrHtml}
+            ${swHtml}
+          </div>
+        `;
+      }).join('');
+
+      const unbalanceHtml = renderUnbalanceAlertHtml(sortedFeeders);
+
+      box.innerHTML = `
+        <div class="title" style="margin-bottom:4px;">สรุปข้อมูลโครงข่าย</div>
+        ${hvSummaryHtml}
+        <div><b>รวมวงจรที่เลือก (${sortedFeeders.length} วงจร):</b> ความยาวสายรวม <b>${totalAllKm.toFixed(2)} กม.</b> | เขตการไฟฟ้า (${summaryAojLvl} AREA): ${aojListSorted.join(', ') || '-'}</div>
+        ${unbalanceHtml}
+        <div class="sum-group">
+          <div class="sum-group-title">รายละเอียดรายวงจร</div>
+          ${blocksHtml}
+        </div>
+      `;
+
+      box.querySelectorAll('.eq-click-link').forEach(el => {
+        el.addEventListener('click', () => {
+          focusAndHighlightFacility(el.dataset.fid);
+        });
+      });
+    }
+
+    function createCategoryPinIcon(catKey) {
+      const cat = PIN_CATEGORIES[catKey] || PIN_CATEGORIES.other;
+      return L.divIcon({
+        className: 'custom-pin-wrap draggable-node',
+        iconSize: [30, 38],
+        iconAnchor: [15, 38],
+        popupAnchor: [0, -34],
+        html: `
+          <div style="position:relative; width:30px; height:38px; display:flex; align-items:flex-start; justify-content:center; cursor:grab;">
+            <div style="width:28px; height:28px; border-radius:50%; background:${cat.bg}; color:${cat.fg}; border:2px solid #ffffff; box-shadow:0 2px 6px rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; font-size:14px;">
+              ${cat.badge}
+            </div>
+            <div style="position:absolute; bottom:1px; width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-top:10px solid ${cat.bg};"></div>
+          </div>
+        `
+      });
+    }
+
+    function createMeasureNodeIcon(index, total, colorHex) {
+      let badge = String(index + 1);
+      let bg = colorHex;
+      if (index === 0) {
+        badge = 'S';
+        bg = '#16a34a';
+      } else if (index === total - 1 && total > 1) {
+        badge = 'E';
+        bg = '#dc2626';
+      }
+      return L.divIcon({
+        className: 'measure-node-wrap draggable-node',
+        iconSize: [22, 22],
+        iconAnchor: [11, 11],
+        html: `
+          <div style="width:22px; height:22px; border-radius:50%; background:${bg}; color:#ffffff; border:2px solid #ffffff; box-shadow:0 2px 5px rgba(0,0,0,0.45); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:grab;">
+            ${badge}
+          </div>
+        `
+      });
+    }
+
+    function startDraggingNode(dragType, index, origEvent) {
+      if (origEvent) {
+        L.DomEvent.stopPropagation(origEvent);
+        L.DomEvent.preventDefault(origEvent);
+      }
+      state.activeDragItem = { type: dragType, index };
+      state.suppressNextMapClick = true;
+      map.dragging.disable();
+    }
+
+    function bindDragInteraction(marker, dragType, index) {
+      marker.on('mousedown', e => startDraggingNode(dragType, index, e.originalEvent));
+      marker.on('add', () => {
+        const el = marker.getElement();
+        if (!el) return;
+        el.addEventListener('pointerdown', ev => startDraggingNode(dragType, index, ev), { passive: false });
+      });
+      marker.on('click', e => {
+        if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent);
+      });
+    }
+
+    function updateDraggedPositionFromClientXY(clientX, clientY) {
+      if (!state.activeDragItem) return;
+      const rect = map.getContainer().getBoundingClientRect();
+      const pt = L.point(clientX - rect.left, clientY - rect.top);
+      const latlng = map.containerPointToLatLng(pt);
+      const { type, index } = state.activeDragItem;
+      const lat = latlng.lat;
+      const lon = latlng.lng;
+
+      if (type === 'pin' && state.pins[index]) {
+        state.pins[index].lat = lat;
+        state.pins[index].lon = lon;
+        renderPins();
+      } else if (type === 'trace' && state.traceWaypoints[index]) {
+        const snap = snapStrictToConductor(lat, lon);
+        if (snap) {
+          state.traceWaypoints[index] = { lat: snap.lat, lon: snap.lon, fdr: snap.fdr, isHv: snap.isHv };
+          renderMeasureLayers();
+        }
+      } else if (type === 'ruler' && state.rulerWaypoints[index]) {
+        state.rulerWaypoints[index] = { lat, lon };
+        renderMeasureLayers();
+      }
+    }
+
+    map.on('mousemove', e => {
+      if (!state.activeDragItem) return;
+      const oe = e.originalEvent;
+      if (oe && typeof oe.clientX === 'number') {
+        updateDraggedPositionFromClientXY(oe.clientX, oe.clientY);
+      }
+    });
+
+    window.addEventListener('pointermove', ev => {
+      if (!state.activeDragItem) return;
+      updateDraggedPositionFromClientXY(ev.clientX, ev.clientY);
+    });
+
+    function finishNodeDrag() {
+      if (!state.activeDragItem) return;
+      state.activeDragItem = null;
+      map.dragging.enable();
+      setTimeout(() => { state.suppressNextMapClick = false; }, 80);
+    }
+
+    map.on('mouseup', finishNodeDrag);
+    window.addEventListener('mouseup', finishNodeDrag);
+    window.addEventListener('pointerup', finishNodeDrag);
+
+    function renderPins() {
+      groups.PINS.clearLayers();
+      const listEl = document.getElementById('pinListMini');
+      document.getElementById('pinCountBadge').textContent = `หมุด ${state.pins.length} จุด`;
+
+      if (state.pins.length === 0) {
+        listEl.innerHTML = '<div class="muted" style="padding:4px;">ยังไม่มีหมุดบนแผนที่</div>';
+        return;
+      }
+
+      listEl.innerHTML = state.pins.map((p, idx) => {
+        const cat = PIN_CATEGORIES[p.category] || PIN_CATEGORIES.other;
+        const displayName = p.label || `${cat.name} #${idx + 1}`;
+        return `
+          <div class="pin-item-row">
+            <span class="pin-item-label" data-idx="${idx}" title="${displayName} (${p.lat.toFixed(5)}, ${p.lon.toFixed(5)})">
+              ${cat.badge} ${displayName}
+            </span>
+            <div class="pin-mini-actions">
+              <button type="button" class="pin-mini-btn btn-edit-pin" data-idx="${idx}">แก้ชื่อ</button>
+              <button type="button" class="pin-mini-btn btn-sv-pin" data-idx="${idx}" title="เปิด Street View">SV</button>
+              <button type="button" class="pin-mini-btn btn-del-pin" data-idx="${idx}">ลบ</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      state.pins.forEach((p, idx) => {
+        const cat = PIN_CATEGORIES[p.category] || PIN_CATEGORIES.other;
+        const displayName = p.label || `${cat.name} #${idx + 1}`;
+        const m = L.marker([p.lat, p.lon], {
+          pane: 'pinPane',
+          icon: createCategoryPinIcon(p.category)
+        }).addTo(groups.PINS);
+
+        bindDragInteraction(m, 'pin', idx);
+
+        if (state.showPinLabels) {
+          m.bindTooltip(displayName, {
+            permanent: true,
+            direction: 'top',
+            offset: [0, -36],
+            className: 'pin-name-tooltip'
+          });
+        }
+
+        m.bindPopup(`
+          <div style="font-size:11.5px; line-height:1.45;">
+            <b>${cat.badge} ${displayName}</b><br/>
+            <b>ประเภท:</b> ${cat.name}<br/>
+            <b>พิกัด:</b> ${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}<br/>
+            <span class="muted">* กดค้างที่ตัวหมุดแล้วลากเพื่อย้ายตำแหน่งได้ทันที</span><br/>
+            <a class="sv-link-btn" href="${getStreetViewUrl(p.lat, p.lon)}" target="_blank" rel="noopener noreferrer">เปิด Street View</a>
+          </div>
+        `);
+      });
+
+      listEl.querySelectorAll('.pin-item-label').forEach(el => {
+        el.addEventListener('click', () => {
+          const idx = Number(el.dataset.idx);
+          const p = state.pins[idx];
+          if (p) map.setView([p.lat, p.lon], Math.max(map.getZoom(), 15));
+        });
+      });
+
+      listEl.querySelectorAll('.btn-edit-pin').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.idx);
+          const p = state.pins[idx];
+          if (!p) return;
+          const nextName = prompt('ระบุป้ายชื่อหมุดใหม่:', p.label || '');
+          if (nextName !== null) {
+            p.label = nextName.trim();
+            renderPins();
+          }
+        });
+      });
+
+      listEl.querySelectorAll('.btn-sv-pin').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.idx);
+          const p = state.pins[idx];
+          if (p) openStreetViewNewTab(p.lat, p.lon);
+        });
+      });
+
+      listEl.querySelectorAll('.btn-del-pin').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.idx);
+          state.pins.splice(idx, 1);
+          renderPins();
+        });
+      });
+    }
+
+    function addPinAt(lat, lon, category = null, customLabel = null) {
+      const catKey = category || document.getElementById('pinCategorySelect').value || 'other';
+      const rawLabel = customLabel !== null ? customLabel : document.getElementById('pinLabelInput').value;
+      state.pins.push({
+        lat,
+        lon,
+        category: catKey,
+        label: String(rawLabel || '').trim()
+      });
+      renderPins();
+    }
+
+    function renderMeasureLayers() {
+      groups.MEASURE.clearLayers();
+      const hintEl = document.getElementById('modeHint');
+
+      if (state.traceWaypoints.length > 0) {
+        let totalTraceKm = 0;
+        const segmentSummary = [];
+        const hvGraphCache = { graph: null };
+
+        for (let i = 0; i < state.traceWaypoints.length - 1; i++) {
+          const wpA = state.traceWaypoints[i];
+          const wpB = state.traceWaypoints[i + 1];
+
+          let res = null;
+          let segLabel = '';
+
+          if (wpA.isHv && wpB.isHv) {
+            if (!hvGraphCache.graph) hvGraphCache.graph = buildHvGraph(cache.hvLineEntries);
+            const g = cloneGraph(hvGraphCache.graph);
+            const sA = snapPointToLineParts(wpA.lat, wpA.lon, cache.hvLineEntries.map(x => ({ tag: '115 kV', parts: x.parts, bbox: x.bbox })), 2.5);
+            const sB = snapPointToLineParts(wpB.lat, wpB.lon, cache.hvLineEntries.map(x => ({ tag: '115 kV', parts: x.parts, bbox: x.bbox })), 2.5);
+            const kA = sA ? insertSnapIntoGraph(g, sA, 'HV_TRACE_A', false) : null;
+            const kB = sB ? insertSnapIntoGraph(g, sB, 'HV_TRACE_B', false) : null;
+            if (kA && kB) res = shortestPathKm(g, kA, new Set([kB]));
+            segLabel = '115 kV';
+          } else if (!wpA.isHv && !wpB.isHv && wpA.fdr && wpA.fdr === wpB.fdr) {
+            const baseG = buildFeederGraph(wpA.fdr, state.lastLineEntries);
+            const g = cloneGraph(baseG);
+            const sA = snapPointToFeederLines(wpA.lat, wpA.lon, wpA.fdr, state.lastLineEntries, 2.5);
+            const sB = snapPointToFeederLines(wpB.lat, wpB.lon, wpB.fdr, state.lastLineEntries, 2.5);
+            const kA = sA ? insertSnapIntoGraph(g, sA, 'MV_TRACE_A', false) : null;
+            const kB = sB ? insertSnapIntoGraph(g, sB, 'MV_TRACE_B', false) : null;
+            if (kA && kB) res = shortestPathKm(g, kA, new Set([kB]));
+            segLabel = wpA.fdr;
+          }
+
+          if (res && res.coords && res.coords.length >= 2) {
+            totalTraceKm += res.km;
+            segmentSummary.push(`ช่วง ${i + 1}→${i + 2} (${segLabel}): ${res.km.toFixed(3)} กม.`);
+            const poly = L.polyline(res.coords, {
+              pane: 'measurePane',
+              color: '#0284c7',
+              weight: 5,
+              opacity: 0.92
+            }).addTo(groups.MEASURE);
+
+            const midIdx = Math.floor(res.coords.length / 2);
+            poly.bindTooltip(`${res.km.toFixed(3)} กม.`, {
+              permanent: true,
+              direction: 'center',
+              className: 'route-badge-tooltip'
+            }).openTooltip(res.coords[midIdx]);
+          } else {
+            L.polyline([[wpA.lat, wpA.lon], [wpB.lat, wpB.lon]], {
+              pane: 'measurePane',
+              color: '#ef4444',
+              weight: 3,
+              dashArray: '5,5'
+            }).addTo(groups.MEASURE);
+            segmentSummary.push(`ช่วง ${i + 1}→${i + 2}: คนละวงจร/ไม่เชื่อมต่อ`);
+          }
+        }
+
+        state.traceWaypoints.forEach((wp, idx) => {
+          const m = L.marker([wp.lat, wp.lon], {
+            pane: 'measurePane',
+            icon: createMeasureNodeIcon(idx, state.traceWaypoints.length, '#0284c7')
+          }).addTo(groups.MEASURE);
+          bindDragInteraction(m, 'trace', idx);
+        });
+
+        if (state.mode === 'lineTrace') {
+          hintEl.innerHTML = state.traceWaypoints.length === 1
+            ? `<b>วัดตามสาย:</b> ปักจุดเริ่มต้นแล้ว (${state.traceWaypoints[0].isHv ? '115 kV' : state.traceWaypoints[0].fdr}) — คลิกจุดถัดไปบนสายวงจรเดียวกัน (ลากจุดเพื่อปรับตำแหน่งได้)`
+            : `<b>วัดตามสาย (${state.traceWaypoints.length} จุด):</b> รวมระยะทางตามแนวสาย <b>${totalTraceKm.toFixed(3)} กม.</b><br/>${segmentSummary.join(' | ')}`;
+        }
+      }
+
+      if (state.rulerWaypoints.length > 0) {
+        let totalRulerKm = 0;
+        const coords = state.rulerWaypoints.map(p => [p.lat, p.lon]);
+
+        for (let i = 0; i < coords.length - 1; i++) {
+          const d = segLengthKm(coords[i][0], coords[i][1], coords[i + 1][0], coords[i + 1][1]);
+          totalRulerKm += d;
+          const segLine = L.polyline([coords[i], coords[i + 1]], {
+            pane: 'measurePane',
+            color: '#f59e0b',
+            weight: 4,
+            dashArray: '7,5'
+          }).addTo(groups.MEASURE);
+
+          const midPt = [(coords[i][0] + coords[i + 1][0]) / 2, (coords[i][1] + coords[i + 1][1]) / 2];
+          segLine.bindTooltip(`${d.toFixed(3)} กม.`, {
+            permanent: true,
+            direction: 'center',
+            className: 'route-badge-tooltip'
+          }).openTooltip(midPt);
+        }
+
+        state.rulerWaypoints.forEach((wp, idx) => {
+          const m = L.marker([wp.lat, wp.lon], {
+            pane: 'measurePane',
+            icon: createMeasureNodeIcon(idx, state.rulerWaypoints.length, '#d97706')
+          }).addTo(groups.MEASURE);
+          bindDragInteraction(m, 'ruler', idx);
+        });
+
+        if (state.mode === 'ruler') {
+          hintEl.innerHTML = state.rulerWaypoints.length === 1
+            ? `<b>ไม้บรรทัด:</b> ปักจุดเริ่มต้นแล้ว — คลิกจุดถัดไปเพื่อวัดระยะทางเส้นตรง (ลากจุดเพื่อปรับตำแหน่งได้)`
+            : `<b>ไม้บรรทัด (${state.rulerWaypoints.length} จุด):</b> ระยะทางเส้นตรงรวม <b>${totalRulerKm.toFixed(3)} กม.</b> (${(totalRulerKm * 1000).toFixed(0)} ม.)`;
+        }
+      }
+    }
+
+    function setMode(nextMode) {
+      state.mode = nextMode;
+      const modeBtns = {
+        normal: document.getElementById('btnNormal'),
+        pin: document.getElementById('btnPin'),
+        lineTrace: document.getElementById('btnLineTrace'),
+        ruler: document.getElementById('btnRuler'),
+        streetView: document.getElementById('btnStreetView')
+      };
+
+      Object.entries(modeBtns).forEach(([k, btn]) => {
+        if (btn) btn.classList.toggle('active-tool', k === nextMode);
+      });
+
+      const isPinMode = nextMode === 'pin';
+      document.getElementById('pinCategorySelect').disabled = !isPinMode;
+      document.getElementById('pinLabelInput').disabled = !isPinMode;
+
+      const hintEl = document.getElementById('modeHint');
+      if (nextMode === 'normal') {
+        hintEl.textContent = 'โหมดปกติ: คลิกดูข้อมูลหรือลากแผนที่ได้ตามปกติ — กดค้างแล้วลากที่ตัวหมุดหรือจุดวัดเพื่อขยับตำแหน่งได้ทันที';
+      } else if (nextMode === 'pin') {
+        hintEl.textContent = 'โหมดปักหมุด: เลือกประเภทและป้ายชื่อ แล้วคลิกบนแผนที่เพื่อปักหมุด (ลากตัวหมุดเพื่อย้ายตำแหน่งได้)';
+      } else if (nextMode === 'lineTrace') {
+        hintEl.textContent = 'โหมดวัดตามสาย: คลิกบนเส้นสายไฟฟ้าที่แสดงอยู่เพื่อวางจุด S → E (จุดจะจับติดเฉพาะแนวสายไฟเท่านั้น)';
+      } else if (nextMode === 'ruler') {
+        hintEl.textContent = 'โหมดไม้บรรทัด: คลิกบนแผนที่ต่อเนื่องเพื่อวัดระยะทางเส้นตรงระหว่างจุด S → E';
+      } else if (nextMode === 'streetView') {
+        hintEl.textContent = 'โหมด Street View: คลิกตำแหน่งใดก็ได้บนแผนที่เพื่อเปิด Google Street View ในแท็บใหม่ทันที';
+      }
+    }
+
+    map.on('click', e => {
+      if (state.suppressNextMapClick || state.activeDragItem) return;
+      const lat = e.latlng.lat;
+      const lon = e.latlng.lng;
+
+      if (state.mode === 'pin') {
+        addPinAt(lat, lon);
+      } else if (state.mode === 'lineTrace') {
+        const snap = snapStrictToConductor(lat, lon);
+        if (!snap) {
+          document.getElementById('modeHint').innerHTML =
+            `<span style="color:#b91c1c; font-weight:700;">ไม่พบแนวสายไฟในบริเวณที่คลิก:</span> กรุณาคลิกให้ตรงกับแนวสายวงจรที่เปิดแสดงอยู่`;
+          return;
+        }
+        state.traceWaypoints.push({ lat: snap.lat, lon: snap.lon, fdr: snap.fdr, isHv: snap.isHv });
+        renderMeasureLayers();
+      } else if (state.mode === 'ruler') {
+        state.rulerWaypoints.push({ lat, lon });
+        renderMeasureLayers();
+      } else if (state.mode === 'streetView') {
+        openStreetViewNewTab(lat, lon);
+      }
+    });
+
+    map.on('zoomend', () => {
+      const far = isZoomFar();
+      const showLbl = shouldShowFacilityLabels();
+      if (far !== state.lastZoomFar || showLbl !== state.lastShowLabels) {
+        redrawAll();
+      }
+    });
+
+    document.getElementById('btnNormal').addEventListener('click', () => setMode('normal'));
+    document.getElementById('btnPin').addEventListener('click', () => setMode('pin'));
+    document.getElementById('btnLineTrace').addEventListener('click', () => setMode('lineTrace'));
+    document.getElementById('btnRuler').addEventListener('click', () => setMode('ruler'));
+    document.getElementById('btnStreetView').addEventListener('click', () => setMode('streetView'));
+
+    document.getElementById('btnAddCoord').addEventListener('click', () => {
+      const raw = (document.getElementById('coordInput').value || '').trim();
+      const parts = raw.split(/[,\s]+/).map(Number).filter(n => Number.isFinite(n));
+      if (parts.length < 2) {
+        alert('กรุณากรอกพิกัดในรูปแบบ lat, lon เช่น 13.5400, 99.8200');
+        return;
+      }
+      const [lat, lon] = parts;
+      addPinAt(lat, lon);
+      map.setView([lat, lon], Math.max(map.getZoom(), 15));
+    });
+
+    document.getElementById('chkShowPinLabels').addEventListener('change', e => {
+      state.showPinLabels = e.target.checked;
+      renderPins();
+    });
+
+    document.getElementById('btnClearPins').addEventListener('click', () => {
+      state.pins = [];
+      renderPins();
+    });
+
+    document.getElementById('btnClearDist').addEventListener('click', () => {
+      state.traceWaypoints = [];
+      state.rulerWaypoints = [];
+      groups.MEASURE.clearLayers();
+      groups.HIGHLIGHT.clearLayers();
+      setMode(state.mode);
+    });
+
+    document.getElementById('btnClearStations').addEventListener('click', () => {
+      state.selectedStations.clear();
+      const stations = Array.from(new Set(state.validFeeders.map(getStationPrefix).filter(Boolean))).sort(compareFeederCode);
+      renderStationGrid(stations);
+      renderFeederList();
+    });
+
+    document.getElementById('feederSearch').addEventListener('input', () => renderFeederList());
+
+    document.getElementById('btnSelectShown').addEventListener('click', () => {
+      getShownFeeders().forEach(c => state.selectedFeeders.add(c));
+      renderFeederList();
+      redrawAll();
+    });
+
+    document.getElementById('btnClearFeeders').addEventListener('click', () => {
+      state.selectedFeeders.clear();
+      renderFeederList();
+      redrawAll();
+    });
+
+    document.getElementById('btnFindCmd').addEventListener('click', () => {
+      focusAndHighlightFacility(document.getElementById('cmdSearchInput').value);
+    });
+
+    document.getElementById('cmdSearchInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') focusAndHighlightFacility(e.target.value);
+    });
+
+    document.getElementById('btnClearCmd').addEventListener('click', () => {
+      document.getElementById('cmdSearchInput').value = '';
+      document.getElementById('cmdSearchResult').textContent = 'ค้นหาจากข้อมูลอุปกรณ์ทั้งหมด';
+      groups.HIGHLIGHT.clearLayers();
+    });
+
+    AOJ_LEVELS.forEach(lvl => {
+      document.getElementById(`chkAOJ_${lvl}`).addEventListener('change', e => {
+        state.aojVisible[lvl] = e.target.checked;
+        redrawAll();
+      });
+    });
+
+    document.getElementById('chkHV_CON').addEventListener('change', e => {
+      state.showHV_CON = e.target.checked;
+      redrawAll();
+    });
+
+    document.getElementById('chkCB_115').addEventListener('change', e => {
+      state.showCB_115 = e.target.checked;
+      redrawAll();
+    });
+
+    document.getElementById('chkSW_115').addEventListener('change', e => {
+      state.showSW_115 = e.target.checked;
+      redrawAll();
+    });
+
+    document.getElementById('chkSUBSTATION').addEventListener('change', e => {
+      state.showSUBSTATION = e.target.checked;
+      redrawAll();
+    });
+
+    document.querySelectorAll('.eqChk').forEach(chk => {
+      chk.addEventListener('change', e => {
+        const eq = e.target.dataset.eq;
+        if (eq) state.eqVisible[eq] = e.target.checked;
+        redrawAll();
+      });
+    });
+
+    async function loadAllGeoJsonFiles() {
+      const bases = ['./', './data/', './geojson/'];
+      const tasks = [];
+
+      GEOJSON_CANDIDATES.forEach(name => {
+        bases.forEach(base => {
+          const url = `${base}${name}.geojson`;
+          tasks.push(
+            fetch(url)
+              .then(r => (r.ok ? r.json() : null))
+              .then(data => ({ name, data }))
+              .catch(() => ({ name, data: null }))
+          );
+        });
+      });
+
+      const results = await Promise.all(tasks);
+      results.forEach(({ name, data }) => {
+        if (data && data.type === 'FeatureCollection' && Array.isArray(data.features) && !state.layers[name]) {
+          state.layers[name] = data;
+        }
+      });
+
+      if (!state.layers.SUBSTATION || !Array.isArray(state.layers.SUBSTATION.features) || state.layers.SUBSTATION.features.length === 0) {
+        const kmzSubFc = await loadSubstationKmzFallback(bases);
+        if (kmzSubFc && kmzSubFc.features.length > 0) {
+          state.layers.SUBSTATION = kmzSubFc;
+        }
+      }
+
+      syncFeedersAndCommandIndex();
+      renderPins();
+      setMode('normal');
+
+      const allBounds = L.latLngBounds([]);
+      cache.mvLinesByFeeder.forEach(list => {
+        list.forEach(item => {
+          if (item.bbox) {
+            allBounds.extend([item.bbox.minLat, item.bbox.minLon]);
+            allBounds.extend([item.bbox.maxLat, item.bbox.maxLon]);
+          }
+        });
+      });
+      if (!allBounds.isValid() && cache.aojEntries.length > 0) {
+        cache.aojEntries.forEach(a => {
+          if (a.bbox) {
+            allBounds.extend([a.bbox.minLat, a.bbox.minLon]);
+            allBounds.extend([a.bbox.maxLat, a.bbox.maxLon]);
+          }
+        });
+      }
+      if (allBounds.isValid()) {
+        map.fitBounds(allBounds, { padding: [24, 24] });
+      }
+    }
+
+    loadAllGeoJsonFiles();
+  </script>
+</body>
+</html>
